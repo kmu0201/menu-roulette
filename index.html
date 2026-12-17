@@ -710,13 +710,13 @@
   }
 
   function sliceFill(m, i){
-    var hue = (CAT_HUH(m) + ((i % 4) - 1.5) * 4);
+    var hue = (CAT_HUH(m) + ((i % 4) - 1.5) * 5);
     var sat = CAT_SAT[m.c] || 62;
-    var light = 44 + (i % 4) * 7;
+    var light = 52 + (i % 4) * 6;
     return { css:'hsl(' + hue.toFixed(0) + ',' + sat + '%,' + light + '%)', light: light };
   }
   function CAT_HUH(m){ return CAT_HUE[m.c] !== undefined ? CAT_HUE[m.c] : (m.c ? 300 : 200); }
-  function textColorFor(light){ return light >= 62 ? '#20141d' : '#ffffff'; }
+  function textColorFor(light){ return light >= 64 ? '#20141d' : '#ffffff'; }
 
   /* ───────────────────────── 메뉴 풀 ───────────────────────── */
   function allMenus(){
@@ -869,33 +869,29 @@
       }
       runs.forEach(function(run){
         var midDeg = (run.s + run.n/2) * segDeg;
-        var avail = (run.n * seg) * (R*0.62);
-        var fs = Math.min(size*0.045, Math.max(9, avail*0.14));
-        var label = run.c;
+        var rad = midDeg * Math.PI/180;
+        var rr = R*0.64;
+        var avail = (run.n * seg) * rr;
+        var shortName = run.c === '치킨·패스트푸드' ? '치킨' : run.c;
+        var fs = Math.min(size*0.045, Math.max(9, avail*0.16));
+        var label = shortName + ' ' + run.n;
         c.font = '800 ' + fs.toFixed(1) + 'px ' + fontBase;
         var w = c.measureText(label).width;
-        var withCount = run.c + ' ' + run.n;
-        if(c.measureText(withCount).width <= avail*0.92){
-          label = withCount;
-          w = c.measureText(withCount).width;
+        if(w > avail*0.9){
+          label = shortName;
+          w = c.measureText(label).width;
         }
-        if(w > avail*0.92){
-          fs = fs * (avail*0.92) / w;
-          if(fs < 8) return;
+        if(w > avail*0.94){
+          fs = fs * (avail*0.94) / w;
+          if(fs < 7) return;
           c.font = '800 ' + fs.toFixed(1) + 'px ' + fontBase;
         }
-        var rad = midDeg * Math.PI/180;
-        var rr = R*0.62;
         c.save();
-        c.translate(cx + Math.cos(rad)*rr, cy + Math.sin(rad)*rr);
-        c.rotate(rad + Math.PI/2);
-        var d = ((midDeg % 360) + 360) % 360;
-        if(d > 90 && d < 270) c.rotate(Math.PI);
         c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.shadowColor = 'rgba(0,0,0,.5)';
-        c.shadowBlur = Math.max(2, fs*0.5);
-        c.fillStyle = 'rgba(255,255,255,.94)';
-        c.fillText(label, 0, 0);
+        c.shadowColor = 'rgba(0,0,0,.55)';
+        c.shadowBlur = Math.max(2, fs*0.55);
+        c.fillStyle = 'rgba(255,255,255,.95)';
+        c.fillText(label, cx + Math.cos(rad)*rr, cy + Math.sin(rad)*rr);
         c.restore();
       });
     }
