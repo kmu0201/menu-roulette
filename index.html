@@ -702,6 +702,29 @@
   function won(n){ return new Intl.NumberFormat('ko-KR').format(n) + '원'; }
   function bandLabel(p){ return p <= 10000 ? '1만원 이하' : (p < 20000 ? '1~2만원' : '2만원 이상'); }
   function pad(n){ return n < 10 ? '0' + n : String(n); }
+  function shuffleInPlace(a){
+    for(var i=a.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+  // 카테고리가 붙지 않도록 골고루 섞어서 배치
+  function spreadShuffle(list){
+    var groups = {}, order = [];
+    list.forEach(function(m){
+      if(!groups[m.c]){ groups[m.c] = []; order.push(m.c); }
+      groups[m.c].push(m);
+    });
+    order.forEach(function(c){ shuffleInPlace(groups[c]); });
+    var out = [];
+    while(out.length < list.length){
+      var keys = shuffleInPlace(order.slice());
+      keys.forEach(function(c){ if(groups[c].length) out.push(groups[c].pop()); });
+    }
+    return out;
+  }
+
   function fit(ctx, text, maxW){
     if(ctx.measureText(text).width <= maxW) return text;
     var t = text;
@@ -761,12 +784,13 @@
   var bmpCtx = bmp.getContext('2d');
   var bmpKey = '';
   var cssSize = 0;
+  var orderSeq = 0;
 
   function poolSig(){
     var on = [];
     CATS.forEach(function(c){ if(state.cats[c]) on.push(c); });
     return state.time + '|' + state.price + '|' + (state.solo ? 'solo' : 'group') + '|' + on.join(',')
-      + '|' + (BUILTIN.length - hidden.length) + '|' + custom.length;
+      + '|' + (BUILTIN.length - hidden.length) + '|' + custom.length + '|' + orderSeq;
   }
 
   function drawEmpty(msg){
@@ -859,41 +883,6 @@
         c.fillText(fit(c, label, plan.maxW), x, 0);
         c.restore();
       }
-    }else{
-      // 조각이 많을 때: 카테고리 띠 이름
-      var runs = [];
-      for(var j=0;j<n;j++){
-        var last = runs[runs.length-1];
-        if(last && last.c === items[j].c) last.n++;
-        else runs.push({ c: items[j].c, s: j, n: 1 });
-      }
-      runs.forEach(function(run){
-        var midDeg = (run.s + run.n/2) * segDeg;
-        var rad = midDeg * Math.PI/180;
-        var rr = R*0.64;
-        var avail = (run.n * seg) * rr;
-        var shortName = run.c === '치킨·패스트푸드' ? '치킨' : run.c;
-        var fs = Math.min(size*0.045, Math.max(9, avail*0.16));
-        var label = shortName + ' ' + run.n;
-        c.font = '800 ' + fs.toFixed(1) + 'px ' + fontBase;
-        var w = c.measureText(label).width;
-        if(w > avail*0.9){
-          label = shortName;
-          w = c.measureText(label).width;
-        }
-        if(w > avail*0.94){
-          fs = fs * (avail*0.94) / w;
-          if(fs < 7) return;
-          c.font = '800 ' + fs.toFixed(1) + 'px ' + fontBase;
-        }
-        c.save();
-        c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.shadowColor = 'rgba(0,0,0,.55)';
-        c.shadowBlur = Math.max(2, fs*0.55);
-        c.fillStyle = 'rgba(255,255,255,.95)';
-        c.fillText(label, cx + Math.cos(rad)*rr, cy + Math.sin(rad)*rr);
-        c.restore();
-      });
     }
 
     // 테두리
@@ -1019,7 +1008,6 @@
     spinBtn.disabled = true;
     spinBtn.textContent = '돌아가는 중…';
     highlightId = null;
-    display = list.slice();
     lastSpinCount = list.length;
 
     var n = display.length;
@@ -1340,7 +1328,7 @@
     if(!n){
       h.textContent = '조건에 맞는 메뉴가 없어요. 필터를 하나 풀어 보세요.';
     }else if(lastDense){
-      h.textContent = '후보 ' + n + '개 전체가 이 돌림판에 다 들어 있어요. 조각이 많아 이름 대신 카테고리로 표시했고, 조각을 누르면 메뉴 이름이 보여요.';
+      h.textContent = '후보 ' + n + '개 전체가 이 돌림판에 다 들어 있어요. 조각이 많아 이름은 생략했고, 조각을 누르면 메뉴 이름이 보여요.';
     }else{
       h.textContent = '후보 ' + n + '개 전체가 돌림판에 있어요. 어느 조각에 멈춰도 똑같이 공정해요.';
     }
@@ -1349,7 +1337,8 @@
   function refreshWheel(force){
     if(force) highlightId = null;
     var list = pool();
-    display = list.slice();
+    display = spreadShuffle(list);
+    orderSeq++;
     drawWheel(display, rotation);
     updatePoolInfo(list.length);
   }
@@ -1392,7 +1381,8 @@
 
   renderFilters();
   renderManage();
-  display = pool();
+  display = spreadShuffle(pool());
+  orderSeq++;
   drawWheel(display, rotation);
   updatePoolInfo(display.length);
 
