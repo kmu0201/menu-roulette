@@ -1335,7 +1335,9 @@
   }
 
   function refreshWheel(force){
-    if(force) highlightId = null;
+    highlightId = null;
+    current = null;
+    hideResult();
     var list = pool();
     display = spreadShuffle(list);
     orderSeq++;
