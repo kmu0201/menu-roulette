@@ -1092,6 +1092,64 @@
 
   function mapQuery(m){ return encodeURIComponent(m.n + ' 맛집'); }
 
+  /* ── 휴대폰에서는 지도 앱으로 바로 열기 (앱이 없으면 웹 지도로) ── */
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isMobileMap = isAndroid || isIOS;
+
+  // 네이버 지도 URL Scheme 의 appname: 웹 페이지면 웹 페이지 URL
+  var MAP_APPNAME = encodeURIComponent(
+    /^https?:$/.test(location.protocol)
+      ? location.origin + location.pathname
+      : 'https://kmu0201.github.io/menu-roulette/'
+  );
+  var NAVER_PKG = 'com.nhn.android.nmap';    // 구글플레이 앱 id
+  var KAKAO_PKG = 'net.daum.android.map';    // 구글플레이 앱 id
+
+  // 네이버 지도 앱 "통합 검색": 공식 문서상 query 만 받는다(좌표 파라미터 없음).
+  // 앱은 기기 위치를 쓰므로 내 주변 기준 검색은 그대로 동작한다.
+  function naverAppUrl(q){
+    return 'nmap://search?query=' + q + '&appname=' + MAP_APPNAME;
+  }
+
+  // 카카오맵 앱 "검색하기": q(검색어) + p(중심 좌표 "위도,경도")
+  function kakaoAppUrl(q){
+    var url = 'kakaomap://search?q=' + q;
+    if(geo.lat !== null) url += '&p=' + geo.lat + ',' + geo.lng;
+    return url;
+  }
+
+  // scheme URL → 안드로이드 intent URL (앱이 없으면 S.browser_fallback_url 로 이동)
+  function intentUrl(schemeUrl, pkg, fallback){
+    var m = /^([a-z][a-z0-9+.\-]*):\/\/([\s\S]*)$/i.exec(schemeUrl);
+    if(!m) return fallback;
+    return 'intent://' + m[2] + '#Intent;scheme=' + m[1]
+      + ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE'
+      + ';package=' + pkg
+      + ';S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+  }
+
+  // 앱 호출 + 화면이 그대로면(=앱이 안 열렸으면) 웹 지도로 이어서 열기
+  function launchMapApp(ev, el, schemeUrl){
+    if(!isMobileMap || !schemeUrl) return;   // PC 는 앵커 기본 동작(새 탭 + 웹 지도)
+    ev.preventDefault();
+    var fallback = el.href;
+    var target = isAndroid ? intentUrl(schemeUrl, el.dataset.pkg || '', fallback) : schemeUrl;
+    var leftPage = false;
+    function markLeft(){ leftPage = true; }
+    window.addEventListener('pagehide', markLeft);
+    window.addEventListener('blur', markLeft);
+    setTimeout(function(){
+      window.removeEventListener('pagehide', markLeft);
+      window.removeEventListener('blur', markLeft);
+      if(leftPage || document.hidden) return;   // 앱이 열렸으면 아무것도 하지 않음
+      location.href = fallback;
+    }, isAndroid ? 2500 : 1200);
+    location.href = target;
+  }
+
   // 네이버 지도는 c 파라미터에 EPSG:3857(웹 메르카토르) 좌표를 받음
   function mercator(lat, lng){
     var R = 20037508.34;
@@ -1113,11 +1171,23 @@
       }
       kakao = 'https://map.kakao.com/link/search/' + q;
     }
-    $('#mapLink').href = naver;
-    $('#kakaoLink').href = kakao;
-    $('#geoNote').textContent = geo.lat !== null
-      ? '📍 지금 위치 주변으로 네이버 지도가 열려요.'
+    var mapLink = $('#mapLink');
+    var kakaoLink = $('#kakaoLink');
+    mapLink.href = naver;                       // 기본값 = 웹 지도(실패 시 여기로)
+    kakaoLink.href = kakao;
+    mapLink.dataset.app = naverAppUrl(q);       // 휴대폰용 앱 스킴
+    mapLink.dataset.pkg = NAVER_PKG;
+    kakaoLink.dataset.app = kakaoAppUrl(q);
+    kakaoLink.dataset.pkg = KAKAO_PKG;
+    if(isMobileMap){                            // 빈 탭이 남지 않도록 새 탭 옵션 제거
+      mapLink.removeAttribute('target');
+      kakaoLink.removeAttribute('target');
+    }
+    var note = geo.lat !== null
+      ? '📍 지금 위치 주변으로 열려요.'
       : (geo.denied ? '📍 위치 권한이 없어 일반 검색으로 열려요.' : '📍 위치를 확인하면 내 주변으로 열려요.');
+    if(isMobileMap) note += ' 📱 앱이 설치돼 있으면 지도 앱으로 바로 열려요.';
+    $('#geoNote').textContent = note;
   }
 
   function askGeo(){
@@ -1393,7 +1463,13 @@
   });
 
   /* ───────────────────────── 공유 · 지도 링크 ───────────────────────── */
-  $('#mapLink').addEventListener('click', function(){ askGeo(); });
+  $('#mapLink').addEventListener('click', function(ev){
+    askGeo();
+    launchMapApp(ev, this, this.dataset.app);
+  });
+  $('#kakaoLink').addEventListener('click', function(ev){
+    launchMapApp(ev, this, this.dataset.app);
+  });
 
   $('#shareBtn').addEventListener('click', function(){
     if(!current) return;
