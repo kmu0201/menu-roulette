@@ -446,8 +446,7 @@
   </main>
 
   <footer>
-    🍔 오늘뭐먹지? · 만든 사람 <a href="https://github.com/kmu0201" target="_blank" rel="noopener noreferrer">@kmu0201</a> ·
-    <a href="https://github.com/kmu0201/menu-roulette" id="repoLink" target="_blank" rel="noopener noreferrer">소스 보기</a>
+    🍔 오늘뭐먹지? · 만든 사람 <a href="https://github.com/kmu0201" target="_blank" rel="noopener noreferrer">@kmu0201</a>
   </footer>
 </div>
 
@@ -1543,14 +1542,6 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function(){ bmpKey = ''; drawWheel(display, rotation); }, 120);
   });
-
-  // 저장소 링크: 실제 배포 경로(저장소 이름)에 맞춰 자동으로 (이름이 바뀌어도 안 깨지게)
-  try{
-    var seg = decodeURIComponent((location.pathname.split('/').filter(Boolean)[0] || ''));
-    if(seg && /\.github\.io$/.test(location.hostname)){
-      $('#repoLink').href = 'https://github.com/kmu0201/' + encodeURIComponent(seg);
-    }
-  }catch(e){}
 
   // ── PWA: 설치 버튼 + 서비스 워커 ─────────────────
   (function installApp(){
