@@ -284,12 +284,9 @@
   .act.share{background:linear-gradient(135deg,#ffd400,#ffe66b);border-color:transparent;color:#2a2200;box-shadow:0 14px 26px -16px rgba(255,212,0,.9)}
   .act.map{background:rgba(3,199,90,.14);border-color:rgba(3,199,90,.42);color:#b6f5cf}
   .act.map:hover{background:rgba(3,199,90,.24)}
-  .act.again{background:transparent;color:#cfc8db}
   .act.kakao{background:rgba(250,225,0,.12);border-color:rgba(250,225,0,.38);color:#fff2a8}
   .act.kakao:hover{background:rgba(250,225,0,.2)}
   .geoNote{margin:11px 2px 0;font-size:11.5px;color:#8a8496;line-height:1.45}
-  .act-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-  @media(max-width:360px){.act-row{grid-template-columns:1fr}}
 
 
   /* ── 혼밥 토글 / 필터 개수 ─────────────── */
@@ -442,10 +439,6 @@
           <a class="act map" id="mapLink" href="https://map.naver.com" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도에서 맛집 찾기</a>
           <a class="act kakao" id="kakaoLink" href="https://map.kakao.com" target="_blank" rel="noopener noreferrer">🟡 카카오맵에서도 보기</a>
           <p class="geoNote" id="geoNote"></p>
-          <div class="act-row">
-            <button type="button" class="act" id="copyBtn">📋 결과 복사</button>
-            <button type="button" class="act again" id="againBtn">🎲 다시 돌리기</button>
-          </div>
         </div>
       </div>
     </section>
@@ -1165,6 +1158,7 @@
   }
   function hideResult(){ resultCard.hidden = true; }
 
+  /* ── 공유: OS 공유시트(카카오톡 등) 우선, 안 되면 링크 복사 ── */
   function resultUrl(){
     try{ return location.href.split('#')[0]; }catch(e){ return 'https://kmu0201.github.io/menu-roulette/'; }
   }
@@ -1174,28 +1168,6 @@
   }
   function shareText(m){
     return shareSummary(m) + '\n\n🎲 돌림판으로 골랐어요 → ' + resultUrl();
-  }
-  /** 공유: OS 공유시트(카카오톡·메시지 등) 우선, 안 되면 링크 복사 */
-  function shareResult(m){
-    function copyFallback(){
-      copyText(shareText(m))
-        .then(function(){ toast('링크를 복사했어요. 카카오톡에 붙여넣기 하세요!'); })
-        .catch(function(){ toast('공유가 안 되면 결과를 길게 눌러 복사해 주세요'); });
-    }
-    if(!navigator.share){ copyFallback(); return; }
-    var task;
-    try{
-      task = navigator.share({
-        title: '오늘의 메뉴: ' + m.n + ' 🍔',
-        text: shareSummary(m) + '\n\n🎲 돌림판으로 골랐어요',
-        url: resultUrl()
-      });
-    }catch(err){ copyFallback(); return; }
-    if(!task || !task.then){ return; }
-    task.then(function(){}).catch(function(err){
-      if(err && err.name === 'AbortError') return;  // 사용자가 공유시트를 그냥 닫은 경우
-      copyFallback();
-    });
   }
   function copyText(text){
     if(navigator.clipboard && navigator.clipboard.writeText && location.protocol === 'https:'){
@@ -1214,6 +1186,27 @@
         document.body.removeChild(ta);
         ok ? resolve() : reject(new Error('copy failed'));
       }catch(err){ reject(err); }
+    });
+  }
+  function shareResult(m){
+    function copyFallback(){
+      copyText(shareText(m))
+        .then(function(){ toast('링크를 복사했어요. 카카오톡에 붙여넣기 하세요!'); })
+        .catch(function(){ toast('복사가 안 되면 결과를 길게 눌러 복사해 주세요'); });
+    }
+    if(!navigator.share){ copyFallback(); return; }
+    var task;
+    try{
+      task = navigator.share({
+        title: '오늘의 메뉴: ' + m.n + ' 🍔',
+        text: shareSummary(m) + '\n\n🎲 돌림판으로 골랐어요',
+        url: resultUrl()
+      });
+    }catch(err){ copyFallback(); return; }
+    if(!task || !task.then){ return; }
+    task.then(function(){}).catch(function(err){
+      if(err && err.name === 'AbortError') return;  // 사용자가 공유시트를 그냥 닫은 경우
+      copyFallback();
     });
   }
 
@@ -1399,22 +1392,16 @@
     toast('내 메뉴를 모두 삭제했어요');
   });
 
-  /* ───────────────────────── 공유 버튼 ───────────────────────── */
+  /* ───────────────────────── 공유 · 지도 링크 ───────────────────────── */
   $('#mapLink').addEventListener('click', function(){ askGeo(); });
 
   $('#shareBtn').addEventListener('click', function(){
     if(!current) return;
     shareResult(current);
   });
-  // 공유 수단이 없는 데스크톱 브라우저에서는 버튼 이름도 실제 동작(링크 복사)에 맞춤
+  // 공유시트가 없는 데스크톱 브라우저에서는 버튼 이름을 실제 동작(링크 복사)에 맞춤
   if(!navigator.share){ $('#shareBtn').textContent = '📤 친구에게 공유 (링크 복사)'; }
-  $('#copyBtn').addEventListener('click', function(){
-    if(!current) return;
-    copyText(shareText(current))
-      .then(function(){ toast('결과를 복사했어요 📋'); })
-      .catch(function(){ toast('복사에 실패했어요'); });
-  });
-  $('#againBtn').addEventListener('click', function(){ spin(); });
+
   $('#soundBtn').addEventListener('click', function(){
     soundOn = !soundOn;
     this.textContent = soundOn ? '🔔' : '🔇';
