@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🍔 오늘뭐먹지?</title>
+<meta name="description" content="오늘뭐먹지? 점심·야식 메뉴 고민 끝. 시간대·카테고리·가격대로 후보를 좁히고 돌림판으로 오늘 먹을 메뉴를 정해보세요.">
+<meta name="theme-color" content="#0e0d12">
+<meta property="og:title" content="🍔 오늘뭐먹지?">
+<meta property="og:description" content="점심·야식 메뉴 고민 끝. 필터로 후보를 좁히고 돌림판에 맡겨보세요.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%94%3C/text%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0e0d12;
+    --card:rgba(255,255,255,.055);
+    --card-2:rgba(255,255,255,.085);
+    --line:rgba(255,255,255,.10);
+    --line-strong:rgba(255,255,255,.18);
+    --txt:#f6f4f8;
+    --muted:#a9a3b6;
+    --accent:#ff8a3d;
+    --accent-2:#ff5f6d;
+    --ok:#4ecdc4;
+    --r:22px;
+    --font:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,-apple-system,'Malgun Gothic','Segoe UI',sans-serif;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--txt);
+    background:
+      radial-gradient(1200px 620px at 10% -12%, #2c2133 0%, transparent 60%),
+      radial-gradient(900px 520px at 92% -4%, #3a2418 0%, transparent 55%),
+      radial-gradient(900px 620px at 50% 112%, #16292f 0%, transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    padding:
+      max(18px, env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right))
+      max(30px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+  }
+  .app{max-width:1080px;margin:0 auto}
+
+  /* ── hero ───────────────────────────── */
+  .hero{text-align:center;padding:8px 0 22px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:700;letter-spacing:.02em;color:#ffd8b8;
+    background:rgba(255,138,61,.14);
+    border:1px solid rgba(255,138,61,.32);
+    padding:6px 14px;border-radius:999px;
+    margin-bottom:14px;
+  }
+  h1{
+    margin:0;font-size:clamp(26px,6.2vw,42px);line-height:1.16;letter-spacing:-.02em;font-weight:800;
+    background:linear-gradient(100deg,#fff 6%,#ffd7b8 38%,#ff9d6b 62%,#fff 96%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  h1 .em{-webkit-text-fill-color:initial;color:initial}
+  .sub{margin:10px 0 0;color:var(--muted);font-size:15px}
+
+  /* ── layout ─────────────────────────── */
+  .grid{display:grid;gap:16px}
+  @media(min-width:920px){
+    .grid{grid-template-columns:1.02fr .98fr;align-items:start;gap:20px}
+    .col-right{position:sticky;top:18px}
+  }
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    padding:18px;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 22px 50px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .card h2{
+    margin:0 0 14px;font-size:13px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:#cfc8db;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+  /* ── filters ────────────────────────── */
+  .fgroup{margin-bottom:16px}
+  .fgroup:last-child{margin-bottom:0}
+  .flabel{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    appearance:none;border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.04);color:#ded9e8;
+    font-family:inherit;font-size:13.5px;font-weight:600;
+    padding:8px 14px;border-radius:999px;cursor:pointer;
+    transition:transform .12s ease, background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  }
+  .chip:hover{background:rgba(255,255,255,.09)}
+  .chip:active{transform:scale(.96)}
+  .chip[aria-pressed="true"]{
+    background:linear-gradient(135deg,#ffb04a,#ff5f6d);
+    border-color:transparent;color:#22140f;font-weight:800;
+    box-shadow:0 10px 22px -12px rgba(255,95,109,.95);
+  }
+
+  /* ── manage ─────────────────────────── */
+  details.manage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+  details.manage>summary{
+    list-style:none;cursor:pointer;padding:16px 18px;
+    font-size:14px;font-weight:800;color:#e6e1ef;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  details.manage>summary::-webkit-details-marker{display:none}
+  details.manage>summary .caret{transition:transform .2s ease;color:var(--muted);font-size:12px}
+  details.manage[open]>summary .caret{transform:rotate(180deg)}
+  .manage-body{padding:0 18px 18px}
+  .addform{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+  .addform .row2{grid-column:1 / -1;display:grid;grid-template-columns:64px minmax(96px,1fr) 108px;gap:8px}
+  @media(max-width:430px){
+    .addform .row2{grid-template-columns:56px 1fr}
+    #addPrice{grid-column:1 / -1}
+  }
+  input,select{
+    font-family:inherit;font-size:14px;color:var(--txt);
+    background:rgba(255,255,255,.06);border:1px solid var(--line-strong);
+    border-radius:12px;padding:11px 12px;min-width:0;width:100%;
+    transition:border-color .18s ease, background .18s ease;
+  }
+  input::placeholder{color:#8d8799}
+  input:focus,select:focus{outline:none;border-color:var(--accent);background:rgba(255,255,255,.1)}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a9a3b6 50%),linear-gradient(135deg,#a9a3b6 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+  select option{background:#1b1922;color:#f6f4f8}
+  .btn{
+    font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;
+    border:1px solid var(--line-strong);background:rgba(255,255,255,.08);color:var(--txt);
+    border-radius:12px;padding:11px 16px;transition:transform .12s ease,background .18s ease;
+    -webkit-tap-highlight-color:transparent;white-space:nowrap;
+  }
+  .btn:hover{background:rgba(255,255,255,.14)}
+  .btn:active{transform:scale(.97)}
+  .btn.solid{background:linear-gradient(135deg,#ffb04a,#ff5f6d);border-color:transparent;color:#22140f}
+  .btn.tiny{font-size:12.5px;padding:8px 12px;border-radius:10px;font-weight:700;color:#cfc8db}
+  .manage-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+  .mlist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18)}
+  .mrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+  .mrow:last-child{border-bottom:none}
+  .mrow .me{font-size:16px;line-height:1}
+  .mrow .mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .mrow .mc{color:var(--muted);font-size:12px;white-space:nowrap}
+  .mrow .del{
+    border:none;background:rgba(255,95,109,.14);color:#ff9aa5;
+    width:26px;height:26px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1;
+    display:grid;place-items:center;flex:none;transition:background .15s ease
+  }
+  .mrow .del:hover{background:rgba(255,95,109,.3)}
+  .empty{color:var(--muted);font-size:13px;padding:14px;text-align:center}
+  .mcount{font-size:12px;color:var(--muted);font-weight:600}
+
+  /* ── wheel ──────────────────────────── */
+  .wheelcard{padding:16px 16px 18px;position:relative;overflow:hidden}
+  .wheelcard::before{
+    content:'';position:absolute;inset:-40% -20% auto -20%;height:70%;
+    background:radial-gradient(closest-side,rgba(255,138,61,.16),transparent 70%);
+    pointer-events:none;
+  }
+  .wtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;position:relative}
+  .poolinfo{font-size:12.5px;color:var(--muted);font-weight:600}
+  .poolinfo b{color:#ffce9e}
+  .soundbtn{
+    border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:#ded9e8;
+    border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;font-family:inherit;line-height:1.2
+  }
+  .wheel-wrap{
+    position:relative;width:100%;max-width:420px;margin:14px auto 6px;
+    padding-top:16px;filter:drop-shadow(0 26px 40px rgba(0,0,0,.55));
+  }
+  canvas#wheel{display:block;width:100%;aspect-ratio:1/1;height:auto;border-radius:50%}
+  .pointer{
+    position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:3;
+    width:34px;height:46px;pointer-events:none;
+  }
+  .pointer::before{
+    content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);
+    width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(180deg,#ffe3e6,#ff5f6d);
+    box-shadow:0 8px 16px rgba(0,0,0,.55), inset 0 2px 3px rgba(255,255,255,.65);
+  }
+  .pointer::after{
+    content:'';position:absolute;left:50%;top:26px;transform:translateX(-50%);
+    width:0;height:0;
+    border-left:11px solid transparent;border-right:11px solid transparent;
+    border-top:17px solid #ff5f6d;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));
+  }
+  .spin{
+    display:block;width:100%;max-width:420px;margin:14px auto 0;
+    font-family:inherit;font-size:19px;font-weight:900;letter-spacing:-.01em;
+    color:#241009;border:none;border-radius:18px;padding:17px 20px;cursor:pointer;
+    background:linear-gradient(135deg,#ffc44d 0%,#ff8a3d 45%,#ff5f6d 100%);
+    box-shadow:0 18px 34px -14px rgba(255,95,109,.85), inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .12s ease, box-shadow .2s ease, filter .2s ease;
+    -webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;
+  }
+  .spin::after{
+    content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
+    animation:shine 3.6s ease-in-out infinite;
+  }
+  @keyframes shine{0%,68%{left:-120%}100%{left:130%}}
+  .spin:hover{filter:brightness(1.05)}
+  .spin:active{transform:scale(.985)}
+  .spin:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:grayscale(.25)}
+  .spin:disabled::after{animation:none}
+  .hint{text-align:center;font-size:11.5px;color:#8a8496;margin:10px 2px 0;line-height:1.45}
+
+  /* ── result ─────────────────────────── */
+  .result{
+    padding:24px 20px;text-align:center;
+    background:
+      radial-gradient(120% 100% at 50% -20%, rgba(255,138,61,.22), transparent 62%),
+      var(--card-2);
+    border:1px solid rgba(255,138,61,.28);
+    animation:pop .42s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+  .res-top{font-size:12px;font-weight:800;letter-spacing:.18em;color:#ffbe8f;text-transform:uppercase}
+  .res-emoji{font-size:clamp(46px,13vw,64px);line-height:1.1;margin:6px 0 2px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));animation:bounce .7s ease}
+  @keyframes bounce{0%{transform:scale(.4) rotate(-14deg);opacity:0}60%{transform:scale(1.14) rotate(6deg)}100%{transform:none;opacity:1}}
+  .res-name{margin:0;font-size:clamp(26px,7.4vw,36px);font-weight:900;letter-spacing:-.025em;line-height:1.2;word-break:keep-all}
+  .res-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 20px}
+  .pill{
+    font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;
+    background:rgba(255,255,255,.09);border:1px solid var(--line-strong);color:#e9e4f1
+  }
+  .pill.price{background:rgba(78,205,196,.14);border-color:rgba(78,205,196,.36);color:#a5f0e9}
+  .res-actions{display:grid;gap:9px}
+  .act{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-family:inherit;font-size:15px;font-weight:800;text-decoration:none;
+    border-radius:14px;padding:14px 16px;cursor:pointer;
+    border:1px solid var(--line-strong);background:rgba(255,255,255,.07);color:var(--txt);
+    transition:transform .12s ease,background .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .act:hover{background:rgba(255,255,255,.13)}
+  .act:active{transform:scale(.98)}
+  .act.share{background:linear-gradient(135deg,#ffd400,#ffe66b);border-color:transparent;color:#2a2200;box-shadow:0 14px 26px -16px rgba(255,212,0,.9)}
+  .act.map{background:rgba(3,199,90,.14);border-color:rgba(3,199,90,.42);color:#b6f5cf}
+  .act.map:hover{background:rgba(3,199,90,.24)}
+  .act.again{background:transparent;color:#cfc8db}
+  .act-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  @media(max-width:360px){.act-row{grid-template-columns:1fr}}
+
+  footer{text-align:center;color:#6f6a7d;font-size:12px;margin-top:26px;padding-bottom:6px}
+  footer a{color:#8f8aa0;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.13)}
+
+  /* ── toast / confetti ───────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,18px);
+    background:#fbfafc;color:#141018;font-size:14px;font-weight:800;
+    padding:13px 20px;border-radius:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.75);
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:80;
+    max-width:min(88vw,420px);text-align:center;line-height:1.35
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:70}
+  .confetti i{position:absolute;top:-24px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(106vh) rotate(620deg);opacity:.15}}
+  :focus-visible{outline:2px solid #ffb04a;outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){
+    .spin::after,.confetti i{animation:none}
+    .result,.res-emoji{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <div class="badge">🎲 점심도 야식도, 고민 끝</div>
+    <h1><span class="em">🍔</span> 오늘뭐먹지?</h1>
+    <p class="sub">점심·야식 메뉴 룰렛 · 필터로 후보를 좁히고, 돌림판에 결정을 맡겨보세요.</p>
+  </header>
+
+  <main class="grid">
+
+    <section class="col col-left">
+      <div class="card">
+        <h2><span class="dot"></span>필터로 후보 좁히기</h2>
+        <div class="fgroup" data-key="time">
+          <span class="flabel">시간대</span>
+          <div class="chips"></div>
+        </div>
+        <div class="fgroup" data-key="cat">
+          <span class="flabel">카테고리</span>
+          <div class="chips"></div>
+        </div>
+        <div class="fgroup" data-key="price">
+          <span class="flabel">가격대</span>
+          <div class="chips"></div>
+        </div>
+      </div>
+
+      <details class="manage">
+        <summary>
+          <span>🍽️ 메뉴 관리 <span class="mcount" id="mcount"></span></span>
+          <span class="caret">▼</span>
+        </summary>
+        <div class="manage-body">
+          <form class="addform" id="addForm" autocomplete="off">
+            <input type="text" id="addName" placeholder="메뉴 이름 (예: 쌀국수)" maxlength="20" required>
+            <button type="submit" class="btn solid">추가</button>
+            <div class="row2">
+              <input type="text" id="addEmoji" placeholder="🍜" maxlength="4" aria-label="이모지">
+              <select id="addCat" aria-label="카테고리"></select>
+              <input type="number" id="addPrice" placeholder="가격(원)" min="0" step="500" inputmode="numeric" aria-label="가격">
+            </div>
+          </form>
+          <div class="manage-tools">
+            <button type="button" class="btn tiny" id="restoreBtn">기본 메뉴 복원</button>
+            <button type="button" class="btn tiny" id="clearCustomBtn">내 메뉴 전체 삭제</button>
+          </div>
+          <div class="mlist" id="mlist"></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="col col-right">
+      <div class="card wheelcard">
+        <div class="wtop">
+          <div class="poolinfo" id="poolInfo"></div>
+          <button type="button" class="soundbtn" id="soundBtn" aria-pressed="true" title="효과음 켜기/끄기">🔔</button>
+        </div>
+
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheel" role="img" aria-label="메뉴 돌림판"></canvas>
+        </div>
+
+        <button type="button" class="spin" id="spinBtn">돌리기</button>
+        <p class="hint" id="hint"></p>
+      </div>
+
+      <div class="card result" id="resultCard" hidden>
+        <div class="res-top">오늘의 메뉴</div>
+        <div class="res-emoji" id="resEmoji">🍽️</div>
+        <div class="res-name" id="resName"></div>
+        <div class="res-badges">
+          <span class="pill" id="resCat"></span>
+          <span class="pill price" id="resPrice"></span>
+        </div>
+        <div class="res-actions">
+          <button type="button" class="act share" id="shareBtn">📤 카카오톡·친구에게 공유</button>
+          <a class="act map" id="mapLink" href="https://map.naver.com" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도에서 근처 맛집 찾기</a>
+          <div class="act-row">
+            <button type="button" class="act" id="copyBtn">📋 결과 복사</button>
+            <button type="button" class="act again" id="againBtn">🎲 다시 돌리기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    🍔 오늘뭐먹지? · 만든 사람 <a href="https://github.com/kmu0201" target="_blank" rel="noopener noreferrer">@kmu0201</a> ·
+    <a href="https://github.com/kmu0201/menu-roulette" id="repoLink" target="_blank" rel="noopener noreferrer">소스 보기</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ───────────────────────── 데이터 ───────────────────────── */
+  var CATS = ['한식','중식','일식','양식','분식','치킨·패스트푸드'];
+  var CAT_EMOJI = {'한식':'🍚','중식':'🥢','일식':'🍣','양식':'🍝','분식':'🍢','치킨·패스트푸드':'🍗'};
+
+  // [이름, 이모지, 카테고리, 가격(원), 시간대(lunch 점심 / night 야식 / solo 혼밥)]
+  var RAW = [
+    ['김치찌개','🍲','한식',9000,['lunch','solo']],
+    ['된장찌개','🍲','한식',9000,['lunch','solo']],
+    ['순두부찌개','🍲','한식',9500,['lunch','solo']],
+    ['제육볶음','🥩','한식',11000,['lunch','solo']],
+    ['비빔밥','🥗','한식',10000,['lunch','solo']],
+    ['국밥','🍜','한식',9000,['lunch','night','solo']],
+    ['해장국','🍲','한식',10000,['night','solo']],
+    ['냉면','🍜','한식',11000,['lunch']],
+    ['갈비탕','🍲','한식',14000,['lunch','night']],
+    ['돌솥비빔밥','🍚','한식',12000,['lunch']],
+    ['삼겹살','🥓','한식',18000,['night']],
+    ['보쌈','🥬','한식',22000,['night']],
+    ['닭도리탕','🍗','한식',23000,['night']],
+    ['감자탕','🍲','한식',21000,['night']],
+    ['부대찌개','🍲','한식',13000,['lunch','night']],
+
+    ['짜장면','🍜','중식',8000,['lunch','solo']],
+    ['짬뽕','🍜','중식',9500,['lunch','solo']],
+    ['탕수육','🍖','중식',15000,['lunch','night']],
+    ['마라탕','🌶️','중식',11000,['lunch','night','solo']],
+    ['마라샹궈','🌶️','중식',21000,['night']],
+    ['양꼬치','🍢','중식',19000,['night']],
+    ['깐풍기','🍗','중식',18000,['night']],
+    ['볶음밥','🍚','중식',8500,['lunch','solo']],
+    ['군만두','🥟','중식',7000,['night','solo']],
+
+    ['초밥','🍣','일식',18000,['lunch','solo']],
+    ['회전초밥','🍣','일식',15000,['lunch','solo']],
+    ['라멘','🍜','일식',10500,['lunch','night','solo']],
+    ['우동','🍜','일식',9000,['lunch','solo']],
+    ['규동','🍚','일식',9500,['lunch','solo']],
+    ['카츠동','🍚','일식',11000,['lunch']],
+    ['사케동','🍣','일식',14000,['lunch']],
+    ['텐동','🍤','일식',13000,['lunch']],
+    ['돈까스','🍱','일식',11000,['lunch','solo']],
+    ['야키토리','🍢','일식',20000,['night']],
+    ['오마카세','🍣','일식',45000,['night']],
+    ['이자카야 안주','🍶','일식',22000,['night']],
+
+    ['파스타','🍝','양식',15000,['lunch']],
+    ['스테이크','🥩','양식',33000,['night']],
+    ['피자','🍕','양식',19000,['lunch','night']],
+    ['수제버거','🍔','양식',11000,['lunch','solo']],
+    ['리조또','🍚','양식',14000,['lunch']],
+    ['샐러드','🥗','양식',10000,['lunch','solo']],
+    ['브런치','🍳','양식',16000,['lunch']],
+    ['와인바','🍷','양식',32000,['night']],
+
+    ['떡볶이','🌶️','분식',6000,['lunch','night','solo']],
+    ['순대','🍢','분식',6000,['night','solo']],
+    ['모둠튀김','🍤','분식',6000,['night']],
+    ['김밥','🍙','분식',5000,['lunch','solo']],
+    ['라볶이','🍜','분식',7000,['lunch','night','solo']],
+    ['어묵','🍢','분식',5000,['night','solo']],
+    ['쫄면','🍜','분식',8000,['lunch','solo']],
+    ['핫도그','🌭','분식',5000,['night','solo']],
+
+    ['후라이드 치킨','🍗','치킨·패스트푸드',18000,['night']],
+    ['양념 치킨','🍗','치킨·패스트푸드',20000,['night']],
+    ['반반 치킨','🍗','치킨·패스트푸드',20000,['night']],
+    ['치킨 세트(2인)','🍗','치킨·패스트푸드',26000,['night']],
+    ['맥도날드 세트','🍟','치킨·패스트푸드',9500,['lunch','night','solo']],
+    ['롯데리아 세트','🍔','치킨·패스트푸드',8500,['lunch','solo']],
+    ['버거킹 세트','🍔','치킨·패스트푸드',11000,['lunch','night','solo']],
+    ['서브웨이','🥪','치킨·패스트푸드',9500,['lunch','solo']],
+    ['감자튀김','🍟','치킨·패스트푸드',4500,['night','solo']]
+  ];
+
+  var BUILTIN = RAW.map(function(r){
+    return { id:'b:'+r[0], n:r[0], e:r[1], c:r[2], p:r[3], t:r[4], custom:false };
+  });
+
+  var LS = { custom:'menuRoulette.custom.v1', hidden:'menuRoulette.hidden.v1' };
+  function readJSON(key, fallback){
+    try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e){ return fallback; }
+  }
+  function writeJSON(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+
+  var custom = readJSON(LS.custom, []);
+  var hidden = readJSON(LS.hidden, []);
+  if(!Array.isArray(custom)) custom = [];
+  if(!Array.isArray(hidden)) hidden = [];
+
+  var state = { time:'all', cat:'all', price:'all' };
+  var MAX = 12;              // 돌림판에 한 번에 그리는 최대 조각 수
+  var rotation = 0;          // 도(degree)
+  var spinning = false;
+  var display = [];          // 현재 돌림판에 그려진 메뉴들
+  var current = null;        // 마지막 당첨
+  var soundOn = true;
+
+  var PALETTE = ['#FF6B6B','#FF9F43','#FFD93D','#A5E066','#4ECDC4','#4DABF7','#8B7CF6','#E878C8','#FF8FA3','#F2A65A','#6BCB77','#5C9DFF'];
+
+  /* ───────────────────────── 유틸 ───────────────────────── */
+  function $(sel, root){ return (root||document).querySelector(sel); }
+  function won(n){ return new Intl.NumberFormat('ko-KR').format(n) + '원'; }
+  function bandLabel(p){ return p <= 10000 ? '1만원 이하' : (p < 20000 ? '1~2만원' : '2만원 이상'); }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+    return a;
+  }
+  function textColor(hex){
+    var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    var l=(0.299*r+0.587*g+0.114*b)/255;
+    return l>0.64 ? '#221521' : '#ffffff';
+  }
+  function fit(ctx, text, maxW){
+    if(ctx.measureText(text).width <= maxW) return text;
+    var t = text;
+    while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0,-1);
+    return t + '…';
+  }
+
+  /* ───────────────────────── 메뉴 풀 ───────────────────────── */
+  function allMenus(){
+    var list = BUILTIN.filter(function(m){ return hidden.indexOf(m.id) === -1; });
+    return list.concat(custom);
+  }
+  function priceOK(m){
+    if(state.price === 'all') return true;
+    if(state.price === 'low')  return m.p <= 10000;
+    if(state.price === 'mid')  return m.p > 10000 && m.p < 20000;
+    return m.p >= 20000;
+  }
+  function pool(){
+    return allMenus().filter(function(m){
+      if(state.time !== 'all' && m.t.indexOf(state.time) === -1) return false;
+      if(state.cat  !== 'all' && m.c !== state.cat) return false;
+      return priceOK(m);
+    });
+  }
+  function buildDisplay(list){
+    if(list.length <= MAX) return list.slice();
+    return shuffle(list.slice()).slice(0, MAX);
+  }
+
+  /* ───────────────────────── 돌림판 그리기 ───────────────────────── */
+  var canvas = $('#wheel');
+  var ctx = canvas.getContext('2d');
+  var cssSize = 0;
+
+  function drawEmpty(msg){
+    var size = cssSize || 320, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,size,size);
+    var cx=size/2, cy=size/2, R=size/2-8;
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.font = '600 ' + Math.round(size*0.045) + 'px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    var lines = msg.split('\n');
+    lines.forEach(function(line, i){
+      ctx.fillText(line, cx, cy - (lines.length-1)*size*0.03 + i*size*0.062);
+    });
+  }
+
+  function drawWheel(items, rotDeg){
+    var size = canvas.clientWidth || 320;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var px = Math.round(size*dpr);
+    if(canvas.width !== px){ canvas.width = px; canvas.height = px; }
+    cssSize = size;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,size,size);
+
+    var cx = size/2, cy = size/2, R = size/2 - Math.max(7, size*0.022);
+
+    if(!items.length){
+      drawEmpty('조건에 맞는 메뉴가 없어요\n필터를 풀어보세요');
+      return;
+    }
+
+    var n = items.length;
+    var segDeg = 360/n;
+    var seg = Math.PI*2/n;
+
+    // 조각
+    for(var i=0;i<n;i++){
+      var a0 = (rotDeg + i*segDeg) * Math.PI/180;
+      var a1 = a0 + seg;
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,R,a0,a1);
+      ctx.closePath();
+      ctx.fillStyle = PALETTE[i % PALETTE.length];
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, size*0.004);
+      ctx.strokeStyle = 'rgba(18,12,22,.22)';
+      ctx.stroke();
+    }
+
+    // 입체감 (가장자리 그림자)
+    var sh = ctx.createRadialGradient(cx,cy,R*0.55,cx,cy,R);
+    sh.addColorStop(0,'rgba(0,0,0,0)');
+    sh.addColorStop(1,'rgba(0,0,0,.28)');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle = sh; ctx.fill();
+
+    // 라벨
+    var fs = Math.max(9, Math.min(size*0.049, seg*R*0.62));
+    var font = '800 ' + fs.toFixed(1) + 'px ' + getComputedStyle(document.body).fontFamily;
+    var maxW = R*0.68;
+    for(var k=0;k<n;k++){
+      var mid = (rotDeg + (k+0.5)*segDeg) * Math.PI/180;
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(mid);
+      ctx.font = font;
+      ctx.textBaseline = 'middle';
+      var x = R*0.91, align = 'right';
+      if(Math.cos(mid) < 0){ ctx.rotate(Math.PI); x = -R*0.91; align = 'left'; }
+      ctx.textAlign = align;
+      ctx.fillStyle = textColor(PALETTE[k % PALETTE.length]);
+      ctx.fillText(fit(ctx, items[k].e + ' ' + items[k].n, maxW), x, 0);
+      ctx.restore();
+    }
+
+    // 테두리
+    ctx.beginPath(); ctx.arc(cx,cy,R-1,0,Math.PI*2);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(2,size*0.008); ctx.stroke();
+
+    // 중앙 허브
+    var hr = R*0.185;
+    var g = ctx.createRadialGradient(cx-hr*0.35,cy-hr*0.4,hr*0.08,cx,cy,hr);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#ffe0c4');
+    ctx.beginPath(); ctx.arc(cx,cy,hr,0,Math.PI*2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(30,18,26,.22)'; ctx.lineWidth = Math.max(1.5,size*0.006); ctx.stroke();
+    ctx.font = (hr*0.95).toFixed(0) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🍔', cx, cy + hr*0.05);
+  }
+
+  /* ───────────────────────── 효과음 ───────────────────────── */
+  var audioCtx = null;
+  function tick(){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var t = audioCtx.currentTime;
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(1150, t);
+      g.gain.setValueAtTime(0.035, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.05);
+    }catch(e){}
+  }
+  function fanfare(){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var t = audioCtx.currentTime;
+      [660, 880, 1320].forEach(function(f, i){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        var st = t + i*0.09;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.09, st + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.3);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(st); o.stop(st + 0.32);
+      });
+    }catch(e){}
+  }
+
+  /* ───────────────────────── 돌리기 ───────────────────────── */
+  var spinBtn = $('#spinBtn');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function spin(){
+    if(spinning) return;
+    var list = pool();
+    if(!list.length){ toast('조건에 맞는 메뉴가 없어요'); return; }
+
+    hideResult();
+    spinning = true;
+    spinBtn.disabled = true;
+    spinBtn.textContent = '돌아가는 중…';
+
+    var winner, items;
+    if(list.length <= MAX){
+      items = list.slice();
+      winner = items[Math.floor(Math.random()*items.length)];
+    }else{
+      winner = list[Math.floor(Math.random()*list.length)];
+      var rest = shuffle(list.filter(function(m){ return m !== winner; }));
+      items = shuffle([winner].concat(rest.slice(0, MAX-1)));
+    }
+    display = items;
+    drawWheel(display, rotation);
+
+    var n = items.length;
+    var segDeg = 360/n;
+    var idx = items.indexOf(winner);
+    var jitter = (Math.random()-0.5) * segDeg * 0.62;
+    var targetWorld = -90 + jitter;                       // 포인터(12시) 위치
+    var cur = ((rotation % 360) + 360) % 360;
+    var desired = (((targetWorld - (idx + 0.5)*segDeg) % 360) + 360) % 360;
+    var need = desired - cur;
+    if(need < 0) need += 360;
+
+    var spins = reduceMotion ? 3 : (5 + Math.floor(Math.random()*3));
+    var total = spins*360 + need;
+    var dur = reduceMotion ? 1400 : (4100 + Math.random()*900);
+    var start = rotation;
+    var t0 = performance.now();
+    var lastSeg = Math.floor(start/segDeg);
+    var animItems = items;   // 도중에 필터가 바뀌어도 이번 판은 그대로
+
+    function frame(now){
+      var t = Math.min(1, (now - t0)/dur);
+      var e = 1 - Math.pow(1 - t, 3.4);
+      rotation = start + total*e;
+      drawWheel(animItems, rotation);
+
+      var s = Math.floor(rotation/segDeg);
+      if(s !== lastSeg){ lastSeg = s; if(t < 0.985) tick(); }
+
+      if(t < 1){
+        requestAnimationFrame(frame);
+      }else{
+        rotation = (((start + total) % 360) + 360) % 360;
+        drawWheel(animItems, rotation);
+        spinning = false;
+        spinBtn.textContent = '돌리기';
+        showResult(winner);
+        updatePoolInfo(pool().length);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ───────────────────────── 결과 ───────────────────────── */
+  var resultCard = $('#resultCard');
+
+  function showResult(m){
+    current = m;
+    $('#resEmoji').textContent = m.e;
+    $('#resName').textContent = m.n;
+    $('#resCat').textContent = (CAT_EMOJI[m.c] || '🍽️') + ' ' + m.c;
+    $('#resPrice').textContent = '💸 약 ' + won(m.p) + ' · ' + bandLabel(m.p);
+    $('#mapLink').href = 'https://map.naver.com/p/search/' + encodeURIComponent(m.n + ' 맛집');
+    resultCard.hidden = false;
+    fanfare();
+    confetti();
+    if(window.innerWidth < 920){
+      setTimeout(function(){ resultCard.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 120);
+    }
+  }
+  function hideResult(){ resultCard.hidden = true; }
+
+  function shareText(m){
+    var url = location.href.split('#')[0];
+    return '🍔 오늘뭐먹지? — 오늘의 메뉴는 「' + m.n + '」!\n'
+         + (CAT_EMOJI[m.c] || '🍽️') + ' ' + m.c + ' · 💸 약 ' + won(m.p) + '\n\n'
+         + '🎲 돌림판으로 골랐어요 → ' + url;
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText && location.protocol === 'https:'){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly','');
+        ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      }catch(err){ reject(err); }
+    });
+  }
+
+  /* ───────────────────────── 토스트 / 컨페티 ───────────────────────── */
+  var toastEl = $('#toast'), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  }
+  function confetti(){
+    var box = $('#confetti');
+    box.innerHTML = '';
+    var colors = ['#FF6B6B','#FFD93D','#4ECDC4','#4DABF7','#8B7CF6','#FF9F43','#6BCB77'];
+    for(var i=0;i<30;i++){
+      var s = document.createElement('i');
+      var w = 5 + Math.random()*7;
+      s.style.left = (Math.random()*100).toFixed(1) + '%';
+      s.style.width = w.toFixed(1) + 'px';
+      s.style.height = (w*0.62).toFixed(1) + 'px';
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random()*0.3).toFixed(2) + 's';
+      s.style.animationDuration = (1.15 + Math.random()*0.9).toFixed(2) + 's';
+      box.appendChild(s);
+    }
+    setTimeout(function(){ box.innerHTML = ''; }, 2800);
+  }
+
+  /* ───────────────────────── 필터 UI ───────────────────────── */
+  var FILTERS = [
+    { key:'time',  opts:[['all','전체'],['lunch','점심'],['night','야식'],['solo','혼밥']] },
+    { key:'cat',   opts:[['all','전체']].concat(CATS.map(function(c){ return [c,c]; })) },
+    { key:'price', opts:[['all','전체'],['low','1만원 이하'],['mid','1~2만원'],['high','2만원 이상']] }
+  ];
+
+  function renderFilters(){
+    FILTERS.forEach(function(g){
+      var box = $('.fgroup[data-key="' + g.key + '"] .chips');
+      box.innerHTML = '';
+      g.opts.forEach(function(opt){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = opt[1];
+        b.setAttribute('aria-pressed', String(state[g.key] === opt[0]));
+        b.addEventListener('click', function(){
+          state[g.key] = opt[0];
+          renderFilters();
+          refreshWheel(true);
+        });
+        box.appendChild(b);
+      });
+    });
+  }
+
+  /* ───────────────────────── 메뉴 관리 UI ───────────────────────── */
+  var catSelect = $('#addCat');
+  CATS.forEach(function(c){
+    var o = document.createElement('option');
+    o.value = c; o.textContent = (CAT_EMOJI[c]||'') + ' ' + c;
+    catSelect.appendChild(o);
+  });
+
+  function renderManage(){
+    var list = allMenus();
+    $('#mcount').textContent = '기본 ' + (BUILTIN.length - hidden.length) + ' · 내 메뉴 ' + custom.length;
+    var box = $('#mlist');
+    box.innerHTML = '';
+    if(!list.length){
+      box.innerHTML = '<div class="empty">메뉴가 하나도 없어요. 기본 메뉴를 복원하거나 새 메뉴를 추가해 주세요.</div>';
+      return;
+    }
+    list.forEach(function(m){
+      var row = document.createElement('div');
+      row.className = 'mrow';
+      var e = document.createElement('span'); e.className='me'; e.textContent = m.e;
+      var n = document.createElement('span'); n.className='mn'; n.textContent = m.n;
+      var c = document.createElement('span'); c.className='mc'; c.textContent = m.c + ' · ' + won(m.p).replace('원','');
+      var d = document.createElement('button');
+      d.type='button'; d.className='del'; d.textContent='✕';
+      d.title = m.custom ? '내 메뉴 삭제' : '목록에서 빼기';
+      d.setAttribute('aria-label', m.n + ' 삭제');
+      d.addEventListener('click', function(){
+        if(m.custom){
+          custom = custom.filter(function(x){ return x.id !== m.id; });
+          writeJSON(LS.custom, custom);
+          toast('「' + m.n + '」을(를) 삭제했어요');
+        }else{
+          if(hidden.indexOf(m.id) === -1) hidden.push(m.id);
+          writeJSON(LS.hidden, hidden);
+          toast('「' + m.n + '」을(를) 목록에서 뺐어요');
+        }
+        renderManage();
+        refreshWheel(true);
+      });
+      row.appendChild(e); row.appendChild(n); row.appendChild(c); row.appendChild(d);
+      box.appendChild(row);
+    });
+  }
+
+  $('#addForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var name = $('#addName').value.trim();
+    if(!name){ return; }
+    var price = parseInt($('#addPrice').value, 10);
+    if(isNaN(price) || price < 0) price = 8000;
+    var item = {
+      id: 'c:' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+      n: name,
+      e: ($('#addEmoji').value.trim() || '🍽️'),
+      c: catSelect.value,
+      p: price,
+      t: ['lunch','night','solo'],
+      custom: true
+    };
+    custom.push(item);
+    writeJSON(LS.custom, custom);
+    this.reset();
+    catSelect.value = item.c;
+    renderManage();
+    refreshWheel(true);
+    toast('「' + name + '」을(를) 추가했어요');
+  });
+
+  $('#restoreBtn').addEventListener('click', function(){
+    hidden = [];
+    writeJSON(LS.hidden, hidden);
+    renderManage();
+    refreshWheel(true);
+    toast('기본 메뉴를 모두 되돌렸어요');
+  });
+  $('#clearCustomBtn').addEventListener('click', function(){
+    if(!custom.length){ toast('삭제할 내 메뉴가 없어요'); return; }
+    custom = [];
+    writeJSON(LS.custom, custom);
+    renderManage();
+    refreshWheel(true);
+    toast('내 메뉴를 모두 삭제했어요');
+  });
+
+  /* ───────────────────────── 공유 버튼 ───────────────────────── */
+  $('#shareBtn').addEventListener('click', function(){
+    if(!current) return;
+    var text = shareText(current);
+    if(navigator.share){
+      navigator.share({ title:'오늘의 메뉴: ' + current.n, text: text }).catch(function(err){
+        if(err && err.name === 'AbortError') return;
+        copyText(text).then(function(){ toast('복사했어요. 카카오톡에 붙여넣기 하세요!'); })
+                       .catch(function(){ toast('복사가 안 되면 결과를 길게 눌러 복사해 주세요'); });
+      });
+    }else{
+      copyText(text).then(function(){ toast('복사했어요. 카카오톡에 붙여넣기 하세요!'); })
+                    .catch(function(){ toast('복사가 안 되면 결과를 길게 눌러 복사해 주세요'); });
+    }
+  });
+  $('#copyBtn').addEventListener('click', function(){
+    if(!current) return;
+    copyText(shareText(current))
+      .then(function(){ toast('결과를 복사했어요 📋'); })
+      .catch(function(){ toast('복사에 실패했어요'); });
+  });
+  $('#againBtn').addEventListener('click', function(){ spin(); });
+  $('#soundBtn').addEventListener('click', function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? '🔔' : '🔇';
+    this.setAttribute('aria-pressed', String(soundOn));
+    if(soundOn) tick();
+  });
+
+  /* ───────────────────────── 상태 갱신 ───────────────────────── */
+  function updatePoolInfo(n){
+    var el = $('#poolInfo');
+    if(!n){
+      el.innerHTML = '후보 <b>0</b>개 · 필터를 확인하세요';
+    }else if(n <= MAX){
+      el.innerHTML = '후보 <b>' + n + '</b>개 · 전부 돌림판에 올랐어요';
+    }else{
+      el.innerHTML = '후보 <b>' + n + '</b>개 중 ' + MAX + '개씩 무작위로';
+    }
+    spinBtn.disabled = spinning || !n;
+    $('#hint').textContent = n > MAX
+      ? '메뉴가 많을 땐 돌릴 때마다 ' + MAX + '개가 무작위로 섞여요. 당첨 확률은 후보 ' + n + '개 모두 똑같아요.'
+      : '';
+  }
+
+  function refreshWheel(newDisplay){
+    var list = pool();
+    if(newDisplay) display = buildDisplay(list);
+    if(!display.length || newDisplay) drawWheel(display, rotation);
+    updatePoolInfo(list.length);
+  }
+
+  /* ───────────────────────── 시작 ───────────────────────── */
+  spinBtn.addEventListener('click', spin);
+  document.addEventListener('keydown', function(e){
+    if(e.code === 'Space' && !spinning && document.activeElement === document.body){
+      e.preventDefault(); spin();
+    }
+  });
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ drawWheel(display, rotation); }, 120);
+  });
+
+  // 저장소 링크: 실제 배포 경로(저장소 이름)에 맞춰 자동으로 (이름이 바뀌어도 안 깨지게)
+  try{
+    var seg = decodeURIComponent((location.pathname.split('/').filter(Boolean)[0] || ''));
+    if(seg && /\.github\.io$/.test(location.hostname)){
+      $('#repoLink').href = 'https://github.com/kmu0201/' + encodeURIComponent(seg);
+    }
+  }catch(e){}
+
+  renderFilters();
+  renderManage();
+  var initial = pool();
+  display = buildDisplay(initial);
+  drawWheel(display, rotation);
+  updatePoolInfo(initial.length);
+
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ drawWheel(display, rotation); }).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
