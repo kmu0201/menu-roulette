@@ -593,20 +593,30 @@
 
     // 라벨
     var fs = Math.max(9, Math.min(size*0.049, seg*R*0.62));
-    var font = '800 ' + fs.toFixed(1) + 'px ' + getComputedStyle(document.body).fontFamily;
-    var maxW = R*0.68;
+    var fontBase = getComputedStyle(document.body).fontFamily;
+    var maxW = R*0.72;
     for(var k=0;k<n;k++){
-      var mid = (rotDeg + (k+0.5)*segDeg) * Math.PI/180;
+      var midDeg = rotDeg + (k+0.5)*segDeg;
+      var mid = midDeg * Math.PI/180;
+      var a = ((midDeg % 360) + 360) % 360;
       ctx.save();
       ctx.translate(cx,cy);
       ctx.rotate(mid);
-      ctx.font = font;
       ctx.textBaseline = 'middle';
       var x = R*0.91, align = 'right';
-      if(Math.cos(mid) < 0){ ctx.rotate(Math.PI); x = -R*0.91; align = 'left'; }
+      if(a > 90 && a < 270){ ctx.rotate(Math.PI); x = -R*0.91; align = 'left'; }
       ctx.textAlign = align;
       ctx.fillStyle = textColor(PALETTE[k % PALETTE.length]);
-      ctx.fillText(fit(ctx, items[k].e + ' ' + items[k].n, maxW), x, 0);
+
+      var label = items[k].e + ' ' + items[k].n;
+      var useFs = fs;
+      ctx.font = '800 ' + useFs.toFixed(1) + 'px ' + fontBase;
+      var w = ctx.measureText(label).width;
+      if(w > maxW){
+        useFs = Math.max(fs*0.6, fs * (maxW / w));
+        ctx.font = '800 ' + useFs.toFixed(1) + 'px ' + fontBase;
+      }
+      ctx.fillText(fit(ctx, label, maxW), x, 0);
       ctx.restore();
     }
 
