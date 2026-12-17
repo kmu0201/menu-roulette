@@ -256,6 +256,9 @@
   .act.map{background:rgba(3,199,90,.14);border-color:rgba(3,199,90,.42);color:#b6f5cf}
   .act.map:hover{background:rgba(3,199,90,.24)}
   .act.again{background:transparent;color:#cfc8db}
+  .act.kakao{background:rgba(250,225,0,.12);border-color:rgba(250,225,0,.38);color:#fff2a8}
+  .act.kakao:hover{background:rgba(250,225,0,.2)}
+  .geoNote{margin:11px 2px 0;font-size:11.5px;color:#8a8496;line-height:1.45}
   .act-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   @media(max-width:360px){.act-row{grid-template-columns:1fr}}
 
@@ -403,7 +406,9 @@
         </div>
         <div class="res-actions">
           <button type="button" class="act share" id="shareBtn">📤 카카오톡·친구에게 공유</button>
-          <a class="act map" id="mapLink" href="https://map.naver.com" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도에서 근처 맛집 찾기</a>
+          <a class="act map" id="mapLink" href="https://map.naver.com" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도에서 맛집 찾기</a>
+          <a class="act kakao" id="kakaoLink" href="https://map.kakao.com" target="_blank" rel="noopener noreferrer">🟡 카카오맵에서도 보기</a>
+          <p class="geoNote" id="geoNote"></p>
           <div class="act-row">
             <button type="button" class="act" id="copyBtn">📋 결과 복사</button>
             <button type="button" class="act again" id="againBtn">🎲 다시 돌리기</button>
@@ -1004,6 +1009,7 @@
     if(!list.length){ toast('조건에 맞는 메뉴가 없어요'); return; }
 
     hideResult();
+    askGeo();
     spinning = true;
     spinBtn.disabled = true;
     spinBtn.textContent = '돌아가는 중…';
@@ -1055,6 +1061,55 @@
     requestAnimationFrame(frame);
   }
 
+  /* ───────────────────────── 위치 / 지도 ───────────────────────── */
+  var geo = { lat:null, lng:null, asked:false, denied:false, note:'' };
+
+  function mapQuery(m){ return encodeURIComponent(m.n + ' 맛집'); }
+
+  // 네이버 지도는 c 파라미터에 EPSG:3857(웹 메르카토르) 좌표를 받음
+  function mercator(lat, lng){
+    var R = 20037508.34;
+    return {
+      x: lng * R / 180,
+      y: Math.log(Math.tan((90 + lat) * Math.PI / 360)) * R / Math.PI
+    };
+  }
+
+  function applyMapLinks(m){
+    if(!m) return;
+    var q = mapQuery(m);
+    var naver = 'https://map.naver.com/p/search/' + q;
+    var kakao = 'https://map.kakao.com/?q=' + q;
+    if(geo.lat !== null){
+      var mc = mercator(parseFloat(geo.lat), parseFloat(geo.lng));
+      if(isFinite(mc.x) && isFinite(mc.y)){
+        naver += '?c=' + mc.x.toFixed(2) + ',' + mc.y.toFixed(2) + ',15,0,0,0,dh';
+      }
+      kakao = 'https://map.kakao.com/link/search/' + q;
+    }
+    $('#mapLink').href = naver;
+    $('#kakaoLink').href = kakao;
+    $('#geoNote').textContent = geo.lat !== null
+      ? '📍 지금 위치 주변으로 네이버 지도가 열려요.'
+      : (geo.denied ? '📍 위치 권한이 없어 일반 검색으로 열려요.' : '📍 위치를 확인하면 내 주변으로 열려요.');
+  }
+
+  function askGeo(){
+    if(geo.asked || !navigator.geolocation) return;
+    geo.asked = true;
+    try{
+      navigator.geolocation.getCurrentPosition(function(pos){
+        geo.lat = pos.coords.latitude.toFixed(6);
+        geo.lng = pos.coords.longitude.toFixed(6);
+        geo.denied = false;
+        if(current) applyMapLinks(current);
+      }, function(){
+        geo.denied = true;
+        if(current) applyMapLinks(current);
+      }, { enableHighAccuracy:false, timeout:6000, maximumAge:300000 });
+    }catch(e){ geo.denied = true; }
+  }
+
   /* ───────────────────────── 결과 ───────────────────────── */
   var resultCard = $('#resultCard');
 
@@ -1067,7 +1122,7 @@
     $('#resPrice').textContent = '💸 약 ' + won(m.p) + ' · ' + bandLabel(m.p);
     $('#resWho').textContent = (m.solo && m.group) ? '🙋 혼밥 · 👥 다인 모두 OK'
       : (m.solo ? '🙋 혼밥 추천' : '👥 다인 추천');
-    $('#mapLink').href = 'https://map.naver.com/p/search/' + encodeURIComponent(m.n + ' 맛집');
+    applyMapLinks(m);
     resultCard.hidden = false;
     fanfare();
     confetti();
@@ -1286,6 +1341,8 @@
   });
 
   /* ───────────────────────── 공유 버튼 ───────────────────────── */
+  $('#mapLink').addEventListener('click', function(){ askGeo(); });
+
   $('#shareBtn').addEventListener('click', function(){
     if(!current) return;
     var text = shareText(current);
