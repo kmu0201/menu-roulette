@@ -792,10 +792,10 @@
     var rOut = R * 0.95;
     var seg = Math.PI * 2 / n;
     var arc = seg * rOut;
-    if(n > 60) return null;
-    var fs = Math.min(18, Math.max(7, arc * 0.55));
+    if(n > 48) return null;
+    var fs = Math.min(17, Math.max(8.5, arc * 0.5));
     var depth = rOut - (fs / seg) * 1.05;
-    var maxW = Math.max(R * 0.42, depth);
+    var maxW = Math.min(R * 0.78, Math.max(R * 0.42, depth));
     if(depth < fs * 1.1) return null;
     return { fs: fs, rOut: rOut, maxW: maxW, seg: seg };
   }
