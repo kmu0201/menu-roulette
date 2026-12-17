@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "오늘뭐먹지? - 점심·저녁·야식 메뉴 룰렛",
+  "short_name": "오늘뭐먹지?",
+  "description": "점심·저녁·야식 메뉴 고민 끝. 시간대·카테고리·가격대로 후보를 좁히고 돌림판으로 오늘 먹을 메뉴를 정해보세요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0e0d12",
+  "theme_color": "#0e0d12",
+  "categories": ["food", "lifestyle", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

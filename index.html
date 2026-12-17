@@ -6,9 +6,18 @@
 <title>🍔 오늘뭐먹지?</title>
 <meta name="description" content="오늘뭐먹지? 점심·야식 메뉴 고민 끝. 시간대·카테고리·가격대로 후보를 좁히고 돌림판으로 오늘 먹을 메뉴를 정해보세요.">
 <meta name="theme-color" content="#0e0d12">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오늘뭐먹지?">
+<meta name="application-name" content="오늘뭐먹지?">
 <meta property="og:title" content="🍔 오늘뭐먹지?">
 <meta property="og:description" content="점심·야식 메뉴 고민 끝. 필터로 후보를 좁히고 돌림판에 맡겨보세요.">
 <meta property="og:type" content="website">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%94%3C/text%3E%3C/svg%3E">
 <style>
   *{box-sizing:border-box}
@@ -46,6 +55,26 @@
       max(14px, env(safe-area-inset-left));
   }
   .app{max-width:1080px;margin:0 auto}
+
+  /* ── PWA 설치 버튼 ──────────────────── */
+  .installbtn{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:16px;font:inherit;font-size:13.5px;font-weight:800;letter-spacing:.01em;
+    color:#ffe2c6;background:rgba(255,138,61,.13);border:1px solid rgba(255,138,61,.36);
+    padding:10px 18px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background .18s ease,border-color .18s ease,transform .18s ease
+  }
+  .installbtn[hidden]{display:none}
+  .installbtn:hover{background:rgba(255,138,61,.22);border-color:rgba(255,138,61,.55);transform:translateY(-1px)}
+  .installbtn:active{transform:none}
+  .installtip{
+    max-width:420px;margin:12px auto 0;text-align:left;
+    font-size:12.8px;line-height:1.65;color:#bdb6c9;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);
+    border-radius:14px;padding:11px 15px
+  }
+  .installtip[hidden]{display:none}
+  .installtip b{color:#ffe2c6;font-weight:800}
 
   /* ── hero ───────────────────────────── */
   .hero{text-align:center;padding:8px 0 22px}
@@ -325,6 +354,10 @@
     <div class="badge">🎲 점심도 야식도, 고민 끝</div>
     <h1><span class="em">🍔</span> 오늘뭐먹지?</h1>
     <p class="sub">점심·야식 메뉴 룰렛 · 필터로 후보를 좁히고, 돌림판에 결정을 맡겨보세요.</p>
+    <button type="button" class="installbtn" id="installBtn" hidden>📲 앱으로 설치하기</button>
+    <p class="installtip" id="installTip" hidden>
+      <b>Safari 아래쪽 공유(⬆️) 버튼</b>을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치됩니다.
+    </p>
   </header>
 
   <main class="grid">
@@ -405,7 +438,7 @@
           <span class="pill" id="resWho"></span>
         </div>
         <div class="res-actions">
-          <button type="button" class="act share" id="shareBtn">📤 카카오톡·친구에게 공유</button>
+          <button type="button" class="act share" id="shareBtn">📤 카카오톡·공유하기</button>
           <a class="act map" id="mapLink" href="https://map.naver.com" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도에서 맛집 찾기</a>
           <a class="act kakao" id="kakaoLink" href="https://map.kakao.com" target="_blank" rel="noopener noreferrer">🟡 카카오맵에서도 보기</a>
           <p class="geoNote" id="geoNote"></p>
@@ -1132,11 +1165,37 @@
   }
   function hideResult(){ resultCard.hidden = true; }
 
-  function shareText(m){
-    var url = location.href.split('#')[0];
+  function resultUrl(){
+    try{ return location.href.split('#')[0]; }catch(e){ return 'https://kmu0201.github.io/menu-roulette/'; }
+  }
+  function shareSummary(m){
     return '🍔 오늘뭐먹지? — 오늘의 메뉴는 「' + m.n + '」!\n'
-         + (CAT_EMOJI[m.c] || '🍽️') + ' ' + m.c + ' · 💸 약 ' + won(m.p) + '\n\n'
-         + '🎲 돌림판으로 골랐어요 → ' + url;
+         + (CAT_EMOJI[m.c] || '🍽️') + ' ' + m.c + ' · 💸 약 ' + won(m.p);
+  }
+  function shareText(m){
+    return shareSummary(m) + '\n\n🎲 돌림판으로 골랐어요 → ' + resultUrl();
+  }
+  /** 공유: OS 공유시트(카카오톡·메시지 등) 우선, 안 되면 링크 복사 */
+  function shareResult(m){
+    function copyFallback(){
+      copyText(shareText(m))
+        .then(function(){ toast('링크를 복사했어요. 카카오톡에 붙여넣기 하세요!'); })
+        .catch(function(){ toast('공유가 안 되면 결과를 길게 눌러 복사해 주세요'); });
+    }
+    if(!navigator.share){ copyFallback(); return; }
+    var task;
+    try{
+      task = navigator.share({
+        title: '오늘의 메뉴: ' + m.n + ' 🍔',
+        text: shareSummary(m) + '\n\n🎲 돌림판으로 골랐어요',
+        url: resultUrl()
+      });
+    }catch(err){ copyFallback(); return; }
+    if(!task || !task.then){ return; }
+    task.then(function(){}).catch(function(err){
+      if(err && err.name === 'AbortError') return;  // 사용자가 공유시트를 그냥 닫은 경우
+      copyFallback();
+    });
   }
   function copyText(text){
     if(navigator.clipboard && navigator.clipboard.writeText && location.protocol === 'https:'){
@@ -1345,18 +1404,10 @@
 
   $('#shareBtn').addEventListener('click', function(){
     if(!current) return;
-    var text = shareText(current);
-    if(navigator.share){
-      navigator.share({ title:'오늘의 메뉴: ' + current.n, text: text }).catch(function(err){
-        if(err && err.name === 'AbortError') return;
-        copyText(text).then(function(){ toast('복사했어요. 카카오톡에 붙여넣기 하세요!'); })
-                       .catch(function(){ toast('복사가 안 되면 결과를 길게 눌러 복사해 주세요'); });
-      });
-    }else{
-      copyText(text).then(function(){ toast('복사했어요. 카카오톡에 붙여넣기 하세요!'); })
-                    .catch(function(){ toast('복사가 안 되면 결과를 길게 눌러 복사해 주세요'); });
-    }
+    shareResult(current);
   });
+  // 공유 수단이 없는 데스크톱 브라우저에서는 버튼 이름도 실제 동작(링크 복사)에 맞춤
+  if(!navigator.share){ $('#shareBtn').textContent = '📤 친구에게 공유 (링크 복사)'; }
   $('#copyBtn').addEventListener('click', function(){
     if(!current) return;
     copyText(shareText(current))
@@ -1437,6 +1488,56 @@
       $('#repoLink').href = 'https://github.com/kmu0201/' + encodeURIComponent(seg);
     }
   }catch(e){}
+
+  // ── PWA: 설치 버튼 + 서비스 워커 ─────────────────
+  (function installApp(){
+    var btn = $('#installBtn'), tipEl = $('#installTip');
+    var deferred = null;
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || navigator.standalone === true;
+    if(!btn || standalone) { if(btn) btn.hidden = true; return; }
+
+    function hideInstall(){ btn.hidden = true; if(tipEl) tipEl.hidden = true; }
+
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();
+      deferred = e;
+      btn.dataset.mode = 'prompt';
+      btn.textContent = '📲 앱으로 설치하기';
+      btn.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', function(){
+      deferred = null;
+      hideInstall();
+      toast('앱으로 설치했어요! 홈 화면에서 바로 열 수 있어요');
+    });
+
+    // iOS Safari는 beforeinstallprompt가 없어서 직접 안내
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale|NAVER/i.test(ua);
+    if(isIOS && isSafari){
+      btn.dataset.mode = 'ios';
+      btn.textContent = '📲 홈 화면에 추가하는 방법';
+      btn.hidden = false;
+    }
+
+    btn.addEventListener('click', function(){
+      if(deferred){ deferred.prompt(); deferred = null; hideInstall(); return; }
+      if(btn.dataset.mode === 'ios' && tipEl){ tipEl.hidden = !tipEl.hidden; }
+    });
+
+    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+      var hadController = !!navigator.serviceWorker.controller;
+      window.addEventListener('load', function(){
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function(){});
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if(hadController) toast('새 버전을 받았어요. 새로고침하면 적용됩니다');
+      });
+    }
+  })();
 
   renderFilters();
   renderManage();
