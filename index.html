@@ -1415,7 +1415,11 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip';
-    b.innerHTML = label + ' <span class="cn">' + count + '</span>';
+    b.appendChild(document.createTextNode(label + ' '));
+    var cn = document.createElement('span');
+    cn.className = 'cn';
+    cn.textContent = String(count);
+    b.appendChild(cn);
     b.setAttribute('aria-pressed', String(pressed));
     b.addEventListener('click', onclick);
     return b;
