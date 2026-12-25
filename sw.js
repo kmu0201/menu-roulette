@@ -7,12 +7,13 @@
  *    뒤에서 조용히 최신본으로 갱신합니다.
  *  - 캐시 이름에 버전을 붙여, 새 워커가 설치되면 옛 캐시는 지웁니다.
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'menu-roulette-' + VERSION;
 
 const CORE = [
   './',
   './index.html',
+  './ladder.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -86,7 +87,8 @@ async function handleNavigation(request) {
   } catch (_) { /* 네트워크 실패 → 아래 캐시로 */ }
   clearTimeout(timer);
 
-  return (await cache.match('./index.html')) || (await cache.match('./')) || offlinePage();
+  // 요청한 화면(예: ladder.html)이 캐시에 있으면 그 화면을, 없으면 기본 화면을 보여 줌
+  return (await cache.match(request)) || (await cache.match('./index.html')) || (await cache.match('./')) || offlinePage();
 }
 
 /** 그 외 정적 자산: 캐시 먼저 주고, 뒤에서 갱신 */
