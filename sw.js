@@ -70,7 +70,9 @@ async function cachePut(request, response) {
 /** 화면 요청: 네트워크 우선, 실패/지연 시 캐시 → 오프라인 안내 */
 async function handleNavigation(request) {
   const cache = await caches.open(CACHE);
-  const fetchPromise = fetch(request).then(async (response) => {
+  // GitHub Pages HTML 은 max-age=600 이라 브라우저 HTTP 캐시에 갇히기 쉬움 →
+  // no-cache 로 매번 서버와 재검증(ETag 304)해 배포 즉시 새 화면이 뜨게 함
+  const fetchPromise = fetch(request, { cache: 'no-cache' }).then(async (response) => {
     if (response && response.ok) await cachePut(request, response.clone());
     return response;
   });
