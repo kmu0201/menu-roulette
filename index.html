@@ -17,6 +17,8 @@
 <meta property="og:title" content="🍔 오늘뭐먹지?">
 <meta property="og:description" content="점심·야식 메뉴 고민 끝. 필터로 후보를 좁히고 돌림판에 맡겨보세요.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://menupick.modudot.com/">
+<link rel="canonical" href="https://menupick.modudot.com/">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%94%3C/text%3E%3C/svg%3E">
 <style>
@@ -337,6 +339,32 @@
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:70}
   .confetti i{position:absolute;top:-24px;border-radius:2px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(106vh) rotate(620deg);opacity:.15}}
+  /* ── modudot 패밀리 이동 바 ────────────
+     앱 순서: 계산기 · 네트워크 툴 · 오늘뭐먹지(항상 마지막).
+     새 앱은 '오늘뭐먹지' 앞에 추가하고, 모든 HTML 페이지의 이동 바를 함께 고칩니다. */
+  .modudot-bar{
+    margin:0 0 10px;padding:5px 10px;min-height:34px;
+    background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:999px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    font-size:12px;line-height:1
+  }
+  .modudot-bar-inner{display:flex;align-items:center;gap:10px}
+  .modudot-brand{flex:0 0 auto;margin-right:auto;padding-left:4px;font-weight:800;letter-spacing:.02em;color:#f6f4f8}
+  .modudot-links{display:flex;align-items:center;gap:2px;flex-wrap:nowrap}
+  .modudot-links a{
+    display:inline-block;padding:6px 8px;border-radius:999px;color:var(--muted);
+    font-weight:700;white-space:nowrap;text-decoration:none;
+    transition:background .15s ease,color .15s ease
+  }
+  .modudot-links a:hover{color:#fff;background:rgba(255,255,255,.08);text-decoration:none}
+  .modudot-links a[aria-current="page"]{color:#ffe2c6;background:rgba(255,138,61,.18);box-shadow:inset 0 0 0 1px rgba(255,138,61,.36)}
+  .modudot-links a:focus-visible{outline:2px solid #ffb04a;outline-offset:1px}
+  @media(max-width:400px){
+    .modudot-bar{font-size:11.5px;gap:6px;padding:5px 7px}
+    .modudot-bar-inner{gap:6px}
+    .modudot-brand{font-size:11px;padding-left:2px}
+    .modudot-links a{padding:6px 5px}
+  }
   :focus-visible{outline:2px solid #ffb04a;outline-offset:2px}
   @media(prefers-reduced-motion:reduce){
     .spin::after,.confetti i{animation:none}
@@ -346,6 +374,17 @@
 </head>
 <body>
 <div class="app">
+<!-- modudot 패밀리 이동 바 · 새 앱은 '오늘뭐먹지' 앞에 추가합니다('오늘뭐먹지'는 항상 마지막). -->
+<nav class="modudot-bar" aria-label="modudot 앱 이동">
+  <div class="modudot-bar-inner">
+    <span class="modudot-brand">modudot</span>
+    <div class="modudot-links">
+      <a href="https://calculator.modudot.com/">계산기</a>
+      <a href="https://networktool.modudot.com/">네트워크 툴</a>
+      <a href="https://menupick.modudot.com/" aria-current="page">오늘뭐먹지</a>
+    </div>
+  </div>
+</nav>
 
   <header class="hero">
     <div class="badge">🎲 점심도 야식도, 고민 끝</div>
@@ -1084,7 +1123,7 @@
   var MAP_APPNAME = encodeURIComponent(
     /^https?:$/.test(location.protocol)
       ? location.origin + location.pathname
-      : 'https://kmu0201.github.io/menu-roulette/'
+      : 'https://menupick.modudot.com/'
   );
   var NAVER_PKG = 'com.nhn.android.nmap';    // 구글플레이 앱 id
   var KAKAO_PKG = 'net.daum.android.map';    // 구글플레이 앱 id
@@ -1211,7 +1250,7 @@
 
   /* ── 공유: OS 공유시트(카카오톡 등) 우선, 안 되면 링크 복사 ── */
   function resultUrl(){
-    try{ return location.href.split('#')[0]; }catch(e){ return 'https://kmu0201.github.io/menu-roulette/'; }
+    try{ return location.href.split('#')[0]; }catch(e){ return 'https://menupick.modudot.com/'; }
   }
   function shareSummary(m){
     return '🍔 오늘뭐먹지? — 오늘의 메뉴는 「' + m.n + '」!\n'

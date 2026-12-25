@@ -2,7 +2,7 @@
 
 > 점심·야식 메뉴 고민 끝. 필터로 후보를 좁히고, 돌림판에 결정을 맡겨보세요.
 
-**👉 바로 쓰기: <https://kmu0201.github.io/menu-roulette/>**
+**👉 바로 쓰기: <https://menupick.modudot.com/>**
 
 설치도 로그인도 필요 없는 정적 웹앱입니다. 링크만 열면 폰에서도 PC에서도 바로 돌아갑니다.
 
@@ -75,7 +75,7 @@
 
 ## 🚀 사용법
 
-1. 링크를 엽니다: <https://kmu0201.github.io/menu-roulette/>
+1. 링크를 엽니다: <https://menupick.modudot.com/>
 2. 필터로 오늘 상황에 맞게 후보를 좁힙니다.
 3. **돌리기** 버튼을 누릅니다.
 4. 결과 카드를 친구에게 공유하거나, 네이버 지도·카카오맵으로 맛집을 찾습니다.
@@ -105,7 +105,7 @@ gh api -X POST repos/kmu0201/menu-roulette/pages \
   -f build_type=legacy -f 'source[branch]=main' -f 'source[path]=/'
 ```
 
-배포 후 주소: **<https://kmu0201.github.io/menu-roulette/>**
+배포 후 주소: **<https://menupick.modudot.com/>**
 
 ---
 
