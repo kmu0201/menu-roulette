@@ -7,7 +7,7 @@
  *    뒤에서 조용히 최신본으로 갱신합니다.
  *  - 캐시 이름에 버전을 붙여, 새 워커가 설치되면 옛 캐시는 지웁니다.
  */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = 'menu-roulette-' + VERSION;
 
 const CORE = [

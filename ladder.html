@@ -366,7 +366,10 @@
     font-size:14px;line-height:1
   }
   .modudot-bar-inner{display:flex;align-items:center;gap:10px}
-  .modudot-brand{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;margin-right:auto;padding-left:2px;font-size:.95rem;font-weight:800;letter-spacing:.01em;color:#fff;white-space:nowrap}
+  .modudot-brand{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;margin-right:auto;padding-left:2px;font-size:.95rem;font-weight:800;letter-spacing:.01em;color:#fff;white-space:nowrap;text-decoration:none;cursor:pointer;transition:opacity .15s ease}
+  .modudot-brand:hover,.modudot-brand:focus{color:#fff;text-decoration:none}
+  .modudot-brand:hover{opacity:.82}
+  .modudot-brand:focus-visible{outline:2px solid #ffb04a;outline-offset:2px;border-radius:6px}
   .modudot-brand::before{content:"";width:10px;height:10px;border-radius:50%;background:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.3)}
   .modudot-groups{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
   .modudot-group{position:relative}
@@ -430,7 +433,7 @@
 <!-- modudot 패밀리 이동 바 · 분류 규칙: 생활·업무 앱은 '모두닷 서비스', 재미·캐주얼 앱은 '미니게임' 아래에 둡니다. -->
 <nav class="modudot-bar" aria-label="modudot 앱 이동">
   <div class="modudot-bar-inner">
-    <span class="modudot-brand">modudot</span>
+    <a class="modudot-brand" href="https://modudot.com/">modudot</a>
     <div class="modudot-groups">
       <div class="modudot-group">
         <button type="button" class="modudot-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="modudot-menu-life">모두닷 서비스 <span class="modudot-caret" aria-hidden="true">▾</span></button>
