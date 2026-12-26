@@ -7,8 +7,8 @@
 <meta name="description" content="시작 전까지 결과·사다리 비공개! 공정한 랜덤 사다리타기로 식사비 몰아주기·당첨자를 뽑아보세요.">
 <meta name="theme-color" content="#0e0d12">
 <meta name="color-scheme" content="dark light">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./ladder-manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./ladder-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +24,7 @@
 <meta name="twitter:title" content="사다리타기 — modudot 미니게임">
 <meta name="twitter:description" content="시작 전까지 결과·사다리 비공개! 공정한 랜덤 사다리타기로 식사비 몰아주기·당첨자를 뽑아보세요.">
 <link rel="canonical" href="https://menupick.modudot.com/ladder.html">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./ladder-icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%9C%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">
 {
@@ -95,6 +95,26 @@
   }
   h1 .em{-webkit-text-fill-color:initial;color:initial}
   .sub{margin:8px 0 0;color:var(--muted);font-size:14.5px;word-break:keep-all}
+
+  /* ── PWA 설치 버튼 (오늘뭐먹지와 같은 스타일) ──── */
+  .installbtn{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:12px;font:inherit;font-size:13.5px;font-weight:800;letter-spacing:.01em;
+    color:#ffe2c6;background:rgba(255,138,61,.13);border:1px solid rgba(255,138,61,.36);
+    padding:10px 18px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background .18s ease,border-color .18s ease,transform .18s ease
+  }
+  .installbtn[hidden]{display:none}
+  .installbtn:hover{background:rgba(255,138,61,.22);border-color:rgba(255,138,61,.55);transform:translateY(-1px)}
+  .installbtn:active{transform:none}
+  .installtip{
+    max-width:420px;margin:10px auto 0;text-align:left;
+    font-size:12.8px;line-height:1.65;color:#bdb6c9;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);
+    border-radius:14px;padding:11px 15px
+  }
+  .installtip[hidden]{display:none}
+  .installtip b{color:#ffe2c6;font-weight:800}
 
   /* ── cards ──────────────────────────── */
   .card{
@@ -440,9 +460,10 @@
         <div class="modudot-menu" id="modudot-menu-life" hidden>
           <a href="https://calculator.modudot.com/">생활·금융 계산기</a>
           <a href="https://imagetool.modudot.com/">이미지 편집기</a>
-          <a href="https://pdftool.modudot.com/">PDF 편집기</a>
+          <a href="https://pdftool.modudot.com/">PDF 생성·편집기</a>
           <a href="https://qrtool.modudot.com/">QR 생성기</a>
           <a href="https://networktool.modudot.com/">네트워크·보안 도구</a>
+          <a href="https://sheettool.modudot.com/">엑셀·CSV 변환기</a>
         </div>
       </div>
       <div class="modudot-group">
@@ -495,6 +516,10 @@
     <div class="badge">🪜 밥값 몰아주기 · 커피 쏘기 · 내기 한 판</div>
     <h1><span class="em">🪜</span> 사다리타기</h1>
     <p class="sub">인원수와 당첨자 수만 정하고 시작하세요. 시작 전까지 경로는 아무도 몰라요.</p>
+    <button type="button" class="installbtn" id="installBtn" hidden>📲 앱으로 설치하기</button>
+    <p class="installtip" id="installTip" hidden>
+      <b>Safari 아래쪽 공유(⬆️) 버튼</b>을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 설치됩니다.
+    </p>
   </header>
 
   <main>
@@ -753,6 +778,61 @@
     els.toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 2400);
+  }
+
+  /* ───────────────────────── PWA: 설치 버튼 + 서비스 워커 ───────────────────────── */
+  function installApp() {
+    var btn = $('#installBtn'), tipEl = $('#installTip');
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || navigator.standalone === true;
+
+    if (btn) {
+      var deferred = null;
+      function hideInstall() { btn.hidden = true; if (tipEl) tipEl.hidden = true; }
+      if (standalone) hideInstall();
+
+      if (!standalone) {
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferred = e;
+          btn.dataset.mode = 'prompt';
+          btn.textContent = '📲 앱으로 설치하기';
+          btn.hidden = false;
+          if (tipEl) tipEl.hidden = true;
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferred = null;
+          hideInstall();
+          toast('앱으로 설치했어요! 홈 화면에서 바로 열 수 있어요');
+        });
+
+        // iOS Safari 는 beforeinstallprompt 가 없어서 직접 안내
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale|NAVER/i.test(ua);
+        if (isIOS && isSafari) {
+          btn.dataset.mode = 'ios';
+          btn.textContent = '📲 홈 화면에 추가하는 방법';
+          btn.hidden = false;
+        }
+
+        btn.addEventListener('click', function () {
+          if (deferred) { deferred.prompt(); deferred = null; hideInstall(); return; }
+          if (btn.dataset.mode === 'ios' && tipEl) { tipEl.hidden = !tipEl.hidden; }
+        });
+      }
+    }
+
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      var hadController = !!navigator.serviceWorker.controller;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (hadController) toast('새 버전을 받았어요. 새로고침하면 적용됩니다');
+      });
+    }
   }
 
   /* ───────────────────────── DOM 만들기 ───────────────────────── */
@@ -1585,16 +1665,8 @@
       document.fonts.ready.then(function () { layoutBoard(); }).catch(function () {});
     }
 
-    // PWA: 서비스 워커 (오프라인에서도 열리도록)
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      var hadController = !!navigator.serviceWorker.controller;
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
-      });
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (hadController) toast('새 버전을 받았어요. 새로고침하면 적용됩니다');
-      });
-    }
+    // PWA: 설치 버튼 + 서비스 워커 (오프라인에서도 열리도록)
+    installApp();
   })();
 })();
 </script>

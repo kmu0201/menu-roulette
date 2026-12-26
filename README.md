@@ -60,9 +60,10 @@
 ### 5. 홈 화면에 앱으로 설치 (PWA)
 - Android Chrome·삼성 인터넷: 주소창이 없는 **독립 앱(standalone)** 으로 설치됩니다. 설치 가능해지면 헤더에 `📲 앱으로 설치하기` 버튼이 조용히 나타나고, 설치 후(또는 이미 설치된 상태)에는 사라집니다.
 - iPhone/iPad Safari: `📲 홈 화면에 추가하는 방법` 버튼을 누르면 공유(⬆️) → **홈 화면에 추가** 안내가 펼쳐집니다(iOS는 설치 프롬프트 API가 없음).
+- **사다리타기도 별도 앱으로 설치**: `ladder.html`은 자체 매니페스트(`ladder-manifest.json`, `id`·`start_url`·`scope` `/ladder.html`)와 아이콘 세트(`ladder-icon-*.png`·`ladder-apple-touch-icon.png`)를 써서 `오늘뭐먹지?`와 **따로** 홈 화면에 설치됩니다. 설치 버튼·iOS 안내 동작은 오늘뭐먹지와 같습니다.
 - **오프라인 동작**: 서비스 워커(`sw.js`)가 화면·매니페스트·아이콘을 캐시해서, 비행기 모드나 지하철에서도 앱이 열리고 돌림판이 돌아갑니다.
 - **업데이트**: 화면(HTML)은 network-first라 배포 즉시 새 버전이 뜨고, 아이콘·매니페스트는 stale-while-revalidate로 빠르게 응답하면서 뒤에서 갱신됩니다.
-- 아이콘은 `tools/make_icons.py`(Pillow)로 생성합니다. 다시 만들려면 `python3 tools/make_icons.py`.
+- 아이콘은 `tools/make_icons.py`(오늘뭐먹지) · `tools/make_ladder_icons.py`(사다리타기, Pillow)로 생성합니다. 다시 만들려면 `python3 tools/make_icons.py` · `python3 tools/make_ladder_icons.py`.
 
 ### 6. 🪜 사다리타기 (`ladder.html`)
 - 주소: <https://menupick.modudot.com/ladder.html> · 상단 `미니게임` 메뉴에서 오늘뭐먹지와 함께 오갑니다.
@@ -125,14 +126,21 @@ gh api -X POST repos/kmu0201/menu-roulette/pages \
 menu-roulette/
 ├── index.html              # 오늘뭐먹지? 앱 전체 (HTML + CSS + JS, 단일 파일)
 ├── ladder.html             # 🪜 사다리타기 미니게임 (HTML + CSS + JS, 단일 파일)
-├── manifest.webmanifest    # PWA 매니페스트 (이름·아이콘·standalone)
+├── manifest.webmanifest    # 오늘뭐먹지? PWA 매니페스트 (이름·아이콘·standalone)
+├── ladder-manifest.json    # 🪜 사다리타기 전용 PWA 매니페스트 (id·start_url·scope = /ladder.html)
 ├── sw.js                   # 서비스 워커 (오프라인 캐시)
-├── icon-192.png            # 앱 아이콘 (purpose any)
+├── icon-192.png            # 오늘뭐먹지? 앱 아이콘 (purpose any)
 ├── icon-512.png
 ├── icon-maskable-192.png   # 마스킹 대응 아이콘 (purpose maskable)
 ├── icon-maskable-512.png
 ├── apple-touch-icon.png    # iOS 홈 화면 아이콘 (180x180)
-├── tools/make_icons.py     # 아이콘 생성 스크립트
+├── ladder-icon-192.png     # 🪜 사다리타기 앱 아이콘 (purpose any)
+├── ladder-icon-512.png
+├── ladder-icon-maskable-192.png
+├── ladder-icon-maskable-512.png
+├── ladder-apple-touch-icon.png
+├── tools/make_icons.py     # 오늘뭐먹지? 아이콘 생성 스크립트
+├── tools/make_ladder_icons.py  # 사다리타기 아이콘 생성 스크립트
 └── README.md
 ```
 
