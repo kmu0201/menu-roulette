@@ -7,13 +7,13 @@
 <meta name="description" content="시작 전까지 결과·사다리 비공개! 공정한 랜덤 사다리타기로 식사비 몰아주기·당첨자를 뽑아보세요.">
 <meta name="theme-color" content="#0e0d12">
 <meta name="color-scheme" content="dark light">
-<link rel="manifest" href="./ladder-manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="./ladder-apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="사다리타기">
-<meta name="application-name" content="사다리타기">
+<meta name="apple-mobile-web-app-title" content="모두닷 미니게임">
+<meta name="application-name" content="모두닷 미니게임">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="modudot">
 <meta property="og:locale" content="ko_KR">
@@ -291,6 +291,34 @@
   .hint{text-align:center;font-size:11.5px;color:#8a8496;margin:8px 2px 0;line-height:1.5}
   .hint b{color:#b9b3c7}
 
+  /* ── 미니게임 2탭 전환 (오늘뭐먹지 ↔ 사다리타기) ── */
+  .game-tabs{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    width:max-content;max-width:100%;margin:0 auto 14px;padding:4px;
+    border-radius:999px;background:rgba(255,255,255,.055);
+    border:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 16px 36px -26px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .game-tab{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:40px;padding:0 18px;border-radius:999px;
+    font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1;
+    color:var(--muted);text-decoration:none;white-space:nowrap;
+    transition:color .18s ease,background .18s ease,box-shadow .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .game-tab:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .game-tab.is-active{
+    color:#241009;cursor:default;
+    background:linear-gradient(135deg,#ffc44d 0%,#ff8a3d 48%,#ff5f6d 100%);
+    box-shadow:0 12px 24px -16px rgba(255,95,109,.95), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  @media(max-width:359px){
+    .game-tabs{gap:2px;padding:3px;margin-bottom:12px}
+    .game-tab{padding:0 10px;font-size:12.5px;gap:4px}
+  }
+
   footer{text-align:center;color:#6f6a7d;font-size:12px;margin-top:18px;padding-bottom:6px}
   footer a{color:#8f8aa0;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.13)}
   footer a:hover{color:#c9c3d6}
@@ -389,6 +417,11 @@
 </head>
 <body>
 <div class="app">
+  <nav class="game-tabs" aria-label="모두닷 미니게임 전환">
+    <a class="game-tab" href="./index.html">🍔 오늘뭐먹지</a>
+    <a class="game-tab is-active" href="./ladder.html" aria-current="page">🪜 사다리타기</a>
+  </nav>
+
   <header class="hero">
     <div class="badge">🪜 밥값 몰아주기 · 커피 쏘기 · 내기 한 판</div>
     <h1><span class="em">🪜</span> 사다리타기</h1>

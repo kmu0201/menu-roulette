@@ -1,40 +1,40 @@
 {
-  "id": "./",
-  "name": "오늘뭐먹지? - 점심·저녁·야식 메뉴 룰렛",
-  "short_name": "오늘뭐먹지?",
-  "description": "점심·저녁·야식 메뉴 고민 끝. 시간대·카테고리·가격대로 후보를 좁히고 돌림판으로 오늘 먹을 메뉴를 정해보세요.",
+  "id": "/",
+  "name": "모두닷 미니게임 — 오늘뭐먹지 · 사다리타기",
+  "short_name": "모두닷 미니게임",
+  "description": "점심·저녁·야식 메뉴 고민은 돌림판으로, 밥값 몰아주기·당첨자 뽑기는 사다리타기로. 모두닷 미니게임 한 앱에서 두 가지 게임을 바로 전환해 즐겨보세요.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
   "background_color": "#0e0d12",
   "theme_color": "#0e0d12",
-  "categories": ["food", "lifestyle", "utilities"],
+  "categories": ["food", "games", "lifestyle", "utilities"],
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable-192.png",
+      "src": "/icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./icon-maskable-512.png",
+      "src": "/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

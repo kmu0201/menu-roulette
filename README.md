@@ -1,8 +1,8 @@
-# 🍔 오늘뭐먹지?
+# 🎮 모두닷 미니게임 — 🍔 오늘뭐먹지 · 🪜 사다리타기
 
-> 점심·야식 메뉴 고민 끝. 필터로 후보를 좁히고, 돌림판에 결정을 맡겨보세요.
+> 점심·야식 메뉴 고민은 돌림판으로, 밥값 몰아주기·당첨자 뽑기는 사다리타기로. 한 앱에서 두 게임을 최상단 2탭으로 바로 전환합니다.
 
-**👉 바로 쓰기: <https://menupick.modudot.com/>**
+**👉 바로 쓰기: <https://menupick.modudot.com/> · <https://menupick.modudot.com/ladder.html>**
 
 설치도 로그인도 필요 없는 정적 웹앱입니다. 링크만 열면 폰에서도 PC에서도 바로 돌아갑니다.
 
@@ -60,13 +60,14 @@
 ### 5. 홈 화면에 앱으로 설치 (PWA)
 - Android Chrome·삼성 인터넷: 주소창이 없는 **독립 앱(standalone)** 으로 설치됩니다. 설치 가능해지면 헤더에 `📲 앱으로 설치하기` 버튼이 조용히 나타나고, 설치 후(또는 이미 설치된 상태)에는 사라집니다.
 - iPhone/iPad Safari: `📲 홈 화면에 추가하는 방법` 버튼을 누르면 공유(⬆️) → **홈 화면에 추가** 안내가 펼쳐집니다(iOS는 설치 프롬프트 API가 없음).
-- **사다리타기도 별도 앱으로 설치**: `ladder.html`은 자체 매니페스트(`ladder-manifest.json`, `id`·`start_url`·`scope` `/ladder.html`)와 아이콘 세트(`ladder-icon-*.png`·`ladder-apple-touch-icon.png`)를 써서 `오늘뭐먹지?`와 **따로** 홈 화면에 설치됩니다. 설치 버튼·iOS 안내 동작은 오늘뭐먹지와 같습니다.
+- **하나의 통합 앱(`모두닷 미니게임`)으로 설치**: `index.html`과 `ladder.html`이 같은 통합 매니페스트(`manifest.webmanifest`, `name` `모두닷 미니게임 — 오늘뭐먹지 · 사다리타기`, `short_name` `모두닷 미니게임`, `id`·`start_url`·`scope` `/`)와 같은 아이콘을 씁니다. 어느 페이지에서 설치해도 홈 화면에는 **`모두닷 미니게임` 앱 하나**로 설치됩니다. 설치 버튼·iOS 안내 동작은 두 페이지가 같고, `apple-mobile-web-app-title`도 `모두닷 미니게임`으로 통일되어 있습니다.
+- **상단 2탭 전환 바**: 두 페이지 최상단에 `🍔 오늘뭐먹지` | `🪜 사다리타기` 2탭 스위처가 있어, 같은 오리진 안에서 주소창 없이 네이티브 앱처럼 오갑니다(현재 페이지 탭이 활성 알약으로 강조).
 - **오프라인 동작**: 서비스 워커(`sw.js`)가 화면·매니페스트·아이콘을 캐시해서, 비행기 모드나 지하철에서도 앱이 열리고 돌림판이 돌아갑니다.
 - **업데이트**: 화면(HTML)은 network-first라 배포 즉시 새 버전이 뜨고, 아이콘·매니페스트는 stale-while-revalidate로 빠르게 응답하면서 뒤에서 갱신됩니다.
 - 아이콘은 `tools/make_icons.py`(오늘뭐먹지) · `tools/make_ladder_icons.py`(사다리타기, Pillow)로 생성합니다. 다시 만들려면 `python3 tools/make_icons.py` · `python3 tools/make_ladder_icons.py`.
 
 ### 6. 🪜 사다리타기 (`ladder.html`)
-- 주소: <https://menupick.modudot.com/ladder.html> · 상단 모두닷 이동 바 없이 **독립된 미니게임 앱**으로 동작하며, 오늘뭐먹지와는 푸터의 작은 링크로만 오갑니다.
+- 주소: <https://menupick.modudot.com/ladder.html> · 최상단 2탭 전환 바(`🍔 오늘뭐먹지` | `🪜 사다리타기`)로 오늘뭐먹지와 바로 오가며, 두 페이지가 하나의 `모두닷 미니게임` 통합 PWA를 공유합니다. 푸터에는 `© 모두닷` 링크만 있습니다.
 - **인원수 2~20명 · 당첨자 수 1~인원수−1**을 스테퍼(−/+)로 고르고, 선택으로 `당첨 문구`(기본 `당첨`, 예: 커피 쏘기·밥 사기)를 적을 수 있습니다.
 - 각 세로줄 위에 **이름 입력칸**이 있고, 비워 두면 `참가자 N`으로 자동 표기됩니다. 인원수가 많을 때는 사다리판을 좌우로 밀어서 봅니다.
 - **가로줄 개수는 매번 `인원수×3 ~ 인원수×4`** 범위에서 무작위로 새로 만들어고(자세한 개수는 배지에 표시), 같은 높이의 가로줄은 서로 겹치지 않게 배치해 경로가 1:1 로 대응합니다.
@@ -126,16 +127,15 @@ gh api -X POST repos/kmu0201/menu-roulette/pages \
 menu-roulette/
 ├── index.html              # 오늘뭐먹지? 앱 전체 (HTML + CSS + JS, 단일 파일)
 ├── ladder.html             # 🪜 사다리타기 미니게임 (HTML + CSS + JS, 단일 파일)
-├── manifest.webmanifest    # 오늘뭐먹지? PWA 매니페스트 (이름·아이콘·standalone)
-├── ladder-manifest.json    # 🪜 사다리타기 전용 PWA 매니페스트 (id·start_url·scope = /ladder.html)
-├── sw.js                   # 서비스 워커 (오프라인 캐시)
+├── manifest.webmanifest    # 모두닷 미니게임 통합 PWA 매니페스트 (오늘뭐먹지·사다리타기 공용, id·start_url·scope = /)
+├── sw.js                   # 서비스 워커 (오프라인 캐시, v17)
 ├── icon-192.png            # 오늘뭐먹지? 앱 아이콘 (purpose any)
 ├── icon-512.png
 ├── icon-maskable-192.png   # 마스킹 대응 아이콘 (purpose maskable)
 ├── icon-maskable-512.png
 ├── apple-touch-icon.png    # iOS 홈 화면 아이콘 (180x180)
-├── ladder-icon-192.png     # 🪜 사다리타기 앱 아이콘 (purpose any)
-├── ladder-icon-512.png
+├── ladder-icon-192.png     # 🪜 사다리타기 탭 파비콘
+├── ladder-icon-512.png     # (레거시) 사다리타기 개별 앱 시절 아이콘 — 통합 매니페스트는 icon-*.png 사용
 ├── ladder-icon-maskable-192.png
 ├── ladder-icon-maskable-512.png
 ├── ladder-apple-touch-icon.png

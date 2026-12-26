@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="오늘뭐먹지?">
-<meta name="application-name" content="오늘뭐먹지?">
+<meta name="apple-mobile-web-app-title" content="모두닷 미니게임">
+<meta name="application-name" content="모두닷 미니게임">
 <meta property="og:title" content="🍔 오늘뭐먹지?">
 <meta property="og:description" content="점심·야식 메뉴 고민 끝. 필터로 후보를 좁히고 돌림판에 맡겨보세요.">
 <meta property="og:type" content="website">
@@ -324,6 +324,34 @@
   }
   .modeNote{margin:9px 2px 0;font-size:11.5px;color:#8a8496;line-height:1.45}
 
+  /* ── 미니게임 2탭 전환 (오늘뭐먹지 ↔ 사다리타기) ── */
+  .game-tabs{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    width:max-content;max-width:100%;margin:0 auto 16px;padding:4px;
+    border-radius:999px;background:rgba(255,255,255,.055);
+    border:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 16px 36px -26px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .game-tab{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:40px;padding:0 18px;border-radius:999px;
+    font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1;
+    color:var(--muted);text-decoration:none;white-space:nowrap;
+    transition:color .18s ease,background .18s ease,box-shadow .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .game-tab:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .game-tab.is-active{
+    color:#241009;cursor:default;
+    background:linear-gradient(135deg,#ffc44d 0%,#ff8a3d 48%,#ff5f6d 100%);
+    box-shadow:0 12px 24px -16px rgba(255,95,109,.95), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  @media(max-width:359px){
+    .game-tabs{gap:2px;padding:3px;margin-bottom:12px}
+    .game-tab{padding:0 10px;font-size:12.5px;gap:4px}
+  }
+
   footer{text-align:center;color:#6f6a7d;font-size:12px;margin-top:26px;padding-bottom:6px}
   footer a{color:#8f8aa0;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.13)}
 
@@ -348,6 +376,11 @@
 </head>
 <body>
 <div class="app">
+  <nav class="game-tabs" aria-label="모두닷 미니게임 전환">
+    <a class="game-tab is-active" href="./index.html" aria-current="page">🍔 오늘뭐먹지</a>
+    <a class="game-tab" href="./ladder.html">🪜 사다리타기</a>
+  </nav>
+
   <header class="hero">
     <div class="badge">🎲 점심도 야식도, 고민 끝</div>
     <h1><span class="em">🍔</span> 오늘뭐먹지?</h1>

@@ -7,7 +7,7 @@
  *    뒤에서 조용히 최신본으로 갱신합니다.
  *  - 캐시 이름에 버전을 붙여, 새 워커가 설치되면 옛 캐시는 지웁니다.
  */
-const VERSION = 'v16';
+const VERSION = 'v17';
 const CACHE = 'menu-roulette-' + VERSION;
 
 const CORE = [
@@ -20,7 +20,6 @@ const CORE = [
   './icon-maskable-192.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
-  './ladder-manifest.json',
   './ladder-icon-192.png',
   './ladder-icon-512.png',
   './ladder-icon-maskable-192.png',
@@ -130,8 +129,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (['script', 'style', 'image', 'font', 'manifest'].includes(request.destination)
-      || url.pathname.endsWith('/manifest.webmanifest')
-      || url.pathname.endsWith('/ladder-manifest.json')) {
+      || url.pathname.endsWith('/manifest.webmanifest')) {
     event.respondWith(handleAsset(request));
   }
 });
